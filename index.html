@@ -85,7 +85,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
   <div class="titulo">🔎 Consulta de inventario</div>
   <div class="cuerpo">
     <div class="barra">
-      <input id="buscar" type="search" placeholder="Buscar por código, tipo, marca o peso" autocomplete="off">
+      <input id="buscar" type="search" placeholder="Buscar por código, tipo, nombre o peso" autocomplete="off">
     </div>
     <div class="tabla">
       <table>
@@ -110,7 +110,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
     <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba para buscar">
     <div id="opciones" hidden></div>
     <div class="dos">
-      <div><label for="marca">Marca</label><input id="marca" required></div>
+      <div><label for="marca">Nombre del producto</label><input id="marca" required></div>
       <div><label for="peso">Peso o contenido</label><input id="peso" placeholder="Ej: 500 g, 1 L"></div>
     </div>
     <div class="dos">
@@ -379,7 +379,7 @@ $('export').onclick = () => {
     if (/^[=+\-@]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
-  const filas = [CAMPOS, ...Object.values(db).map(p => CAMPOS.map(c => p[c]))];
+  const filas = [CAMPOS.map(c => c === 'marca' ? 'nombre' : c), ...Object.values(db).map(p => CAMPOS.map(c => p[c]))];
   const csv = '﻿' + filas.map(f => f.map(celda).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
@@ -415,7 +415,7 @@ $('archivo').onchange = async () => {
     try { texto = new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
     catch (e) { texto = new TextDecoder('windows-1252').decode(bytes); }
     const [cab, ...filas] = leerCSV(texto);
-    const col = cab.map(c => c.trim().toLowerCase());
+    const col = cab.map(c => c.trim().toLowerCase()).map(c => c === 'nombre' ? 'marca' : c);
     if (!['codigo','tipo','marca','valor'].every(c => col.includes(c))) throw new Error('formato');
     const nuevos = {};
     let omitidos = 0;
