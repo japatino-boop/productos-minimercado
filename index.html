@@ -16,6 +16,8 @@ label{display:block;margin-top:10px;font-weight:600}
 .card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}
 .row{display:flex;gap:8px}
 .row button{padding:8px}
+#opciones{max-height:240px;overflow-y:auto;border:1px solid #bbb;border-radius:8px;margin-top:4px}
+#opciones button{background:#fff;color:#222;text-align:left;margin:0;border-radius:0;border-bottom:1px solid #eee}
 #msg{min-height:1.4em;color:#1f6f43}
 </style>
 </head>
@@ -28,14 +30,15 @@ label{display:block;margin-top:10px;font-weight:600}
 
 <form id="form" class="card">
   <label>Código de barras<input id="codigo" required autocomplete="off" inputmode="numeric"></label>
-  <label>Tipo de producto<input id="tipo" required list="tipos"></label>
+  <label for="tipo">Tipo de producto</label>
+  <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba para buscar">
+  <div id="opciones" hidden></div>
   <label>Marca<input id="marca" required></label>
   <label>Peso o contenido<input id="peso" placeholder="Ej: 500 g, 1 L"></label>
   <label>Valor ($)<input id="valor" type="number" min="0" step="1" required></label>
   <button>Guardar producto</button>
   <button type="button" class="sec" id="clear">Limpiar</button>
 </form>
-<datalist id="tipos"></datalist>
 
 <button id="export" type="button" class="sec">Exportar a Excel (CSV)</button>
 <input id="buscar" placeholder="Buscar por código, tipo o marca">
@@ -65,7 +68,9 @@ function cargar(codigo) {
   $('codigo').value = codigo;
   CAMPOS.slice(1).forEach(c => $(c).value = p ? p[c] : '');
   $('msg').textContent = p ? 'Producto ya registrado: puede editarlo.' : 'Producto nuevo: complete los datos.';
-  $('tipo').focus();
+  $('opciones').hidden = true;
+  $('marca').focus();
+  if (!p) $('tipo').focus();
 }
 
 function boton(texto, accion) {
@@ -95,8 +100,35 @@ function pintar() {
       );
       d.append(t, r); return d;
     }));
-  $('tipos').replaceChildren(...[...new Set(todos.map(p => p.tipo))].map(v => new Option(v)));
 }
+
+const TIPOS = ['Aceites y grasas','Aguas','Arepas y masas','Arroz','Aseo del hogar','Aseo personal','Avenas y cereales',
+  'Azúcar, panela y endulzantes','Bebidas energizantes e hidratantes','Café, chocolate e infusiones','Carnes frías y embutidos',
+  'Carnes, pollo y pescado','Cervezas','Cigarrillos','Condimentos y especias','Confitería y dulces','Congelados',
+  'Cuidado del bebé','Desechables','Droguería básica','Enlatados y conservas','Ferretería y eléctricos','Frutas',
+  'Galletas','Gaseosas','Granos','Harinas','Helados','Huevos','Jugos y refrescos','Lácteos','Licores','Mascotas',
+  'Mecato y snacks','Panadería','Papel higiénico y servilletas','Papelería','Pastas','Sal','Salsas y aderezos',
+  'Sopas y caldos','Verduras y tubérculos','Otros'];
+const limpio = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+function mostrarTipos(filtro) {
+  const todos = [...new Set([...TIPOS, ...Object.values(db).map(p => p.tipo)])]
+    .sort((a, b) => a.localeCompare(b, 'es'));
+  const hallados = todos.filter(t => limpio(t).includes(limpio(filtro)));
+  const items = hallados.map(t => boton(t, () => { $('tipo').value = t; $('opciones').hidden = true; }));
+  if (!hallados.length) items.push(boton(`Usar "${filtro}" como tipo nuevo`, () => $('opciones').hidden = true));
+  $('opciones').replaceChildren(...items);
+  $('opciones').hidden = false;
+}
+$('tipo').addEventListener('click', () => mostrarTipos(''));
+$('tipo').addEventListener('input', () => mostrarTipos($('tipo').value));
+document.addEventListener('click', e => {
+  if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
+});
+$('form').addEventListener('focusin', e => {
+  if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
+});
+$('form').addEventListener('reset', () => $('opciones').hidden = true);
 
 $('form').onsubmit = e => {
   e.preventDefault();
