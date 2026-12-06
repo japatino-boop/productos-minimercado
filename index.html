@@ -61,7 +61,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 54px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 dialog.ancho{width:min(900px,calc(100vw - 20px))}
 input[type=radio]{width:auto}
 .pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
@@ -76,21 +76,38 @@ input[type=radio]{width:auto}
 .sug button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:8px 10px}
 .sug button:hover{background:#cfe3fb}
 h4{margin:12px 0 6px}
+.esperas{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tab{background:#e6ebf2;border:1px solid #8b9bb2;border-radius:4px;padding:6px 10px;color:#1d2330}
+.tab.act{background:#fff;font-weight:700;border-color:#2f7fd6;box-shadow:0 0 0 1px #2f7fd6}
+dialog{position:fixed;top:48px;bottom:auto;max-height:calc(100vh - 60px);z-index:4}
+dialog#dArt{z-index:7}
+.dd:last-child .ddc{left:auto;right:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c5a32;color:#fff;padding:10px 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:20;max-width:90vw}
 </style>
 </head>
 <body>
 <div class="marca-agua" aria-hidden="true"><b>INVENTARIO</b><span>de productos</span></div>
 
 <nav class="menubar">
-  <button type="button" id="mNuevo">➕ Nuevo artículo</button>
-  <button type="button" id="mConteo">📋 Toma de inventario</button>
-  <button type="button" id="mTodos">Listar todos</button>
-  <button type="button" id="mVenta">🛒 Venta</button>
-  <button type="button" id="mCaja">💰 Caja</button>
-  <button type="button" id="mClientes">👥 Clientes</button>
-  <button type="button" id="mVentas">🧾 Ventas y devoluciones</button>
   <div class="dd">
-    <button type="button" id="mArchivo">💾 Copia de seguridad ▾</button>
+    <button type="button" class="mb">📦 Inventario ▾</button>
+    <div class="ddc" hidden>
+      <button type="button" id="mConsulta">Consulta de inventario</button>
+      <button type="button" id="mNuevo">Nuevo artículo</button>
+      <button type="button" id="mConteo">Toma de inventario</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button type="button" class="mb">🛒 Ventas ▾</button>
+    <div class="ddc" hidden>
+      <button type="button" id="mVenta">Factura POS (venta)</button>
+      <button type="button" id="mVentas">Ventas y devoluciones</button>
+      <button type="button" id="mClientes">Clientes y fiados</button>
+      <button type="button" id="mCaja">Caja</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button type="button" class="mb" id="mArchivo">💾 Copia de seguridad ▾</button>
     <div class="ddc" id="ddc" hidden>
       <button type="button" id="export">Guardar productos (CSV para Excel)</button>
       <button type="button" id="import">Importar copia de productos</button>
@@ -100,12 +117,14 @@ h4{margin:12px 0 6px}
   </div>
   <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
 </nav>
+<div id="toast" class="toast" hidden></div>
 
-<section class="win">
-  <div class="titulo">🔎 Consulta de inventario</div>
+<section class="win" id="winConsulta" hidden>
+  <div class="titulo">🔎 Consulta de inventario<button type="button" class="cerrar" id="xConsulta" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
     <div class="barra">
       <input id="buscar" type="search" placeholder="Buscar por código, tipo, nombre o peso" autocomplete="off">
+      <button type="button" class="btn" id="mTodos">Listar todos</button>
     </div>
     <div class="tabla">
       <table id="tConsulta">
@@ -172,6 +191,7 @@ h4{margin:12px 0 6px}
 <dialog id="dVenta" class="ancho">
   <div class="titulo"><span>🛒 Factura POS — venta</span><button type="button" class="cerrar" id="xVenta" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
+    <div id="esperas" class="esperas"></div>
     <div class="barra">
       <input id="busV" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
       <input id="cantV" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad">
@@ -197,7 +217,7 @@ h4{margin:12px 0 6px}
     <div class="gran" id="resV" aria-live="polite">Escanee o busque un producto para empezar.</div>
     <div class="acciones">
       <button type="button" class="btn pri" id="vender">Realizar venta</button>
-      <button type="button" class="btn" id="resetV">Vaciar</button>
+      <button type="button" class="btn" id="resetV">Cancelar esta venta</button>
     </div>
   </div>
 </dialog>
@@ -363,7 +383,7 @@ function llenar(codigo, p) {
 function abrirArticulo(codigo, codigoNuevo) {
   parar();
   llenar(codigo || codigoNuevo || '', codigo ? db[codigo] : null);
-  if (!$('dArt').open) $('dArt').showModal();
+  if (!$('dArt').open) $('dArt').show();
   if (!codigo && codigoNuevo) $('tipo').focus(); else if (!codigo) $('codigo').focus();
 }
 $('mNuevo').onclick = () => abrirArticulo();
@@ -427,7 +447,7 @@ function registrar(codigo) {
   $('resC').textContent = `${nombre(p)} — cantidad: ${antes + paso}`;
   pintarRecientes(); pintar();
 }
-$('mConteo').onclick = () => { $('dConteo').showModal(); $('codigoC').focus(); };
+$('mConteo').onclick = () => { $('dConteo').show(); $('codigoC').focus(); };
 $('xConteo').onclick = () => $('dConteo').close();
 $('dConteo').addEventListener('close', parar);
 $('scanC').onclick = () => escanear('readerC', $('scanC'), registrar);
@@ -452,8 +472,6 @@ $('reiniciar').onclick = () => {
 };
 
 /* ---------- Copia de seguridad ---------- */
-$('mArchivo').onclick = e => { e.stopPropagation(); $('ddc').hidden = !$('ddc').hidden; };
-document.addEventListener('click', () => $('ddc').hidden = true);
 
 $('export').onclick = () => {
   const celda = v => {
@@ -569,7 +587,62 @@ function tabla(cab, filas, nums = []) {
 }
 
 /* Carrito */
-let carrito = [];
+const KE = 'esperaMinimercado';
+let esperas = [], activa = 0;
+try {
+  const g = JSON.parse(localStorage.getItem(KE));
+  if (g && Array.isArray(g.esperas) && g.esperas.length) { esperas = g.esperas; activa = Math.min(g.activa || 0, esperas.length - 1); }
+} catch (e) {}
+function nuevaEspera() {
+  const n = esperas.reduce((m, e) => Math.max(m, e.num || 0), 0) + 1;
+  esperas.push({num: n, nombre: '', items: [], pago: 'EFECTIVO', recibido: '', cliente: ''});
+  activa = esperas.length - 1;
+}
+if (!esperas.length) nuevaEspera();
+let carrito = esperas[activa].items;
+function guardarUI() {
+  const e = esperas[activa];
+  e.pago = document.querySelector('input[name=pago]:checked').value;
+  e.recibido = $('recibido').value;
+  e.cliente = $('clienteV').value;
+}
+function cargarUI() {
+  const e = esperas[activa];
+  document.querySelector(`input[name=pago][value=${e.pago === 'FIADO' ? 'FIADO' : 'EFECTIVO'}]`).checked = true;
+  $('bEfectivo').hidden = e.pago === 'FIADO'; $('bFiado').hidden = e.pago !== 'FIADO';
+  $('recibido').value = e.recibido || '';
+  llenarClientes(e.cliente);
+}
+function guardarEsperas() {
+  guardarUI();
+  try { localStorage.setItem(KE, JSON.stringify({esperas, activa})); } catch (e) {}
+}
+function cambiarA(i) {
+  guardarUI(); activa = i; carrito = esperas[i].items; cargarUI(); pintarCarrito();
+  $('resV').textContent = 'Venta en pantalla: ' + (esperas[i].nombre || 'Venta ' + esperas[i].num);
+  $('busV').focus();
+}
+function cerrarEspera() {
+  esperas.splice(activa, 1);
+  if (!esperas.length) nuevaEspera();
+  activa = Math.min(activa, esperas.length - 1);
+  carrito = esperas[activa].items; cargarUI(); pintarCarrito();
+}
+function pintarEsperas() {
+  const tabs = esperas.map((e, i) => {
+    const b = boton(`${e.nombre || 'Venta ' + e.num} · ${pesos(suma(e.items, l => Math.round(l.cant * l.precio)))}`, () => cambiarA(i));
+    b.className = 'tab' + (i === activa ? ' act' : ''); return b;
+  });
+  const nueva = btn('+ Nueva venta', () => { guardarUI(); nuevaEspera(); carrito = esperas[activa].items; cargarUI(); pintarCarrito(); $('busV').focus(); }, 'peq');
+  const nom = btn('✎ Nombre', () => {
+    const n = prompt('Nombre o referencia del cliente (ej. Señora Rosa):', esperas[activa].nombre);
+    if (n === null) return;
+    esperas[activa].nombre = mayus(n.trim()); guardarEsperas(); pintarEsperas();
+  }, 'peq');
+  $('esperas').replaceChildren(...tabs, nueva, nom);
+  const abiertas = esperas.filter(e => e.items.length).length;
+  $('mVenta').textContent = 'Factura POS (venta)' + (abiertas ? ` (${abiertas} abiertas)` : '');
+}
 const totalCarrito = () => suma(carrito, l => Math.round(l.cant * l.precio));
 function cambio() {
   const tot = totalCarrito(), rec = Number($('recibido').value);
@@ -595,6 +668,7 @@ function pintarCarrito() {
   $('carro').replaceChildren(tabla(['Código', 'Producto', 'Cant.', 'Precio', 'Total', ''], filas, [4]));
   $('totalV').textContent = pesos(totalCarrito());
   cambio();
+  guardarEsperas(); pintarEsperas();
 }
 function agregar(codigo) {
   const p = db[codigo];
@@ -662,11 +736,11 @@ $('nuevoCliV').onclick = () => { const id = crearCliente(); if (id) llenarClient
 
 $('mVenta').onclick = () => {
   if (!V.caja.abierta) { alert('Primero abra la caja con el efectivo inicial.'); abrirCaja(); return; }
-  llenarClientes(); pintarCarrito(); $('dVenta').showModal(); $('busV').focus();
+  llenarClientes(); cargarUI(); pintarCarrito(); $('dVenta').show(); $('busV').focus();
 };
 $('xVenta').onclick = () => $('dVenta').close();
 $('dVenta').addEventListener('close', parar);
-$('resetV').onclick = () => { if (carrito.length && !confirm('¿Vaciar la venta actual?')) return; carrito = []; pintarCarrito(); };
+$('resetV').onclick = () => { if (carrito.length && !confirm('¿Cancelar esta venta? Se pierden los productos agregados.')) return; cerrarEspera(); };
 
 $('vender').onclick = () => {
   if (!V.caja.abierta) return alert('La caja está cerrada. Ábrala en el menú Caja.');
@@ -695,10 +769,7 @@ $('vender').onclick = () => {
   if (!persistirV(nV)) return;
   if (!persistir(nd)) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
   $('resV').textContent = `Venta N° ${venta.id} registrada ✔ Total ${pesos(total)}` + (pago === 'EFECTIVO' ? ` · Cambio ${pesos(vuelto)}` : ` · Fiado a ${V.clientes[cliente]?.nombre || ''}`);
-  carrito = []; $('recibido').value = '';
-  document.querySelector('input[name=pago][value=EFECTIVO]').checked = true;
-  $('bEfectivo').hidden = false; $('bFiado').hidden = true;
-  pintarCarrito(); llenarClientes(); pintar(); pitar(true);
+  cerrarEspera(); llenarClientes(esperas[activa].cliente); pintar(); pitar(true);
 };
 
 /* Clientes */
@@ -730,7 +801,7 @@ function abonar(id) {
   const mov = {id: nuevoId('m'), fecha: new Date().toISOString(), dia: hoy(), cliente: id, tipo: 'ABONO', valor: n, caja: V.caja.abierta.id};
   if (persistirV({...V, movs: [...V.movs, mov]})) { pintarClientes(); verMovs(id); }
 }
-$('mClientes').onclick = () => { pintarClientes(); $('movCli').replaceChildren(); $('dClientes').showModal(); };
+$('mClientes').onclick = () => { pintarClientes(); $('movCli').replaceChildren(); $('dClientes').show(); };
 $('xClientes').onclick = () => $('dClientes').close();
 $('nuevoCli2').onclick = () => { if (crearCliente()) pintarClientes(); };
 
@@ -781,7 +852,7 @@ function devolver(v, entradas) {
   persistir(nd); pintar(); detalleVenta(v.id);
   $('msg').textContent = 'Devolución registrada ✔ ' + pesos(valor);
 }
-$('mVentas').onclick = () => { $('diaV').value = hoy(); pintarVentas(); $('dVentas').showModal(); };
+$('mVentas').onclick = () => { $('diaV').value = hoy(); pintarVentas(); $('dVentas').show(); };
 $('diaV').onchange = pintarVentas;
 $('xVentas').onclick = () => $('dVentas').close();
 
@@ -844,7 +915,7 @@ function pintarCaja() {
   n.push(el('h4', 'Cierres anteriores'), tabla(['Fecha', 'Ventas', 'Esperado', 'Contado', 'Diferencia'], hist, [1, 2, 3, 4]));
   $('cajaCuerpo').replaceChildren(...n);
 }
-function abrirCaja() { pintarCaja(); if (!$('dCaja').open) $('dCaja').showModal(); }
+function abrirCaja() { pintarCaja(); if (!$('dCaja').open) $('dCaja').show(); }
 $('mCaja').onclick = abrirCaja;
 $('xCaja').onclick = () => $('dCaja').close();
 
@@ -871,6 +942,36 @@ $('archivoJ').onchange = async () => {
 };
 
 
+/* ---------- Menús: una ventana a la vez ---------- */
+const cerrarMenus = () => document.querySelectorAll('.ddc').forEach(x => x.hidden = true);
+document.querySelectorAll('.mb').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const d = b.nextElementSibling, abrir = d.hidden;
+  cerrarMenus(); d.hidden = !abrir;
+});
+document.addEventListener('click', cerrarMenus);
+function cerrarTodo() {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('winConsulta').hidden = true;
+}
+['mConsulta','mNuevo','mConteo','mVenta','mVentas','mClientes','mCaja']
+  .forEach(id => $(id).addEventListener('click', cerrarTodo, true));
+$('mConsulta').onclick = () => { $('winConsulta').hidden = false; pintar(); $('buscar').focus(); };
+$('xConsulta').onclick = () => { $('winConsulta').hidden = true; };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const abiertos = [...document.querySelectorAll('dialog[open]')];
+  const d = $('dArt').open ? $('dArt') : abiertos[abiertos.length - 1];
+  if (d) d.close(); else $('winConsulta').hidden = true;
+});
+new MutationObserver(() => {
+  const t = $('msg').textContent;
+  if (!t) return;
+  const g = $('toast'); g.textContent = t; g.hidden = false;
+  clearTimeout(g._t); g._t = setTimeout(() => g.hidden = true, 3000);
+}).observe($('msg'), {childList: true, characterData: true, subtree: true});
+
+pintarEsperas();
 pintar();
 </script>
 </body>
