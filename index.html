@@ -18,6 +18,8 @@ label{display:block;margin-top:10px;font-weight:600}
 .row button{padding:8px}
 #opciones{max-height:240px;overflow-y:auto;border:1px solid #bbb;border-radius:8px;margin-top:4px}
 #opciones button{background:#fff;color:#222;text-align:left;margin:0;border-radius:0;border-bottom:1px solid #eee}
+#tipo,#marca,#peso,#opciones button{text-transform:uppercase}
+#tipo::placeholder,#peso::placeholder{text-transform:none}
 #msg{min-height:1.4em;color:#1f6f43}
 </style>
 </head>
@@ -52,6 +54,9 @@ const KEY = 'productosMinimercado';
 let db = {};
 try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 let scanner = null;
+const mayus = t => String(t).toLocaleUpperCase('es-CO');
+// Pasa a mayúscula los productos guardados antes
+Object.values(db).forEach(p => ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c])));
 
 function persistir(nueva) {
   try {
@@ -112,7 +117,7 @@ const TIPOS = ['Aceites y grasas','Aguas','Arepas y masas','Arroz','Aseo del hog
 const limpio = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 function mostrarTipos(filtro) {
-  const todos = [...new Set([...TIPOS, ...Object.values(db).map(p => p.tipo)])]
+  const todos = [...new Set([...TIPOS.map(mayus), ...Object.values(db).map(p => p.tipo)])]
     .sort((a, b) => a.localeCompare(b, 'es'));
   const hallados = todos.filter(t => limpio(t).includes(limpio(filtro)));
   const items = hallados.map(t => boton(t, () => { $('tipo').value = t; $('opciones').hidden = true; }));
@@ -134,6 +139,7 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const p = {};
   CAMPOS.forEach(c => p[c] = $(c).value.trim());
+  ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
   if (!p.codigo) return;
   if (persistir({...db, [p.codigo]: p})) {
     $('form').reset(); pintar();
