@@ -740,7 +740,7 @@ $('mVenta').onclick = () => {
 };
 $('xVenta').onclick = () => $('dVenta').close();
 $('dVenta').addEventListener('close', parar);
-$('resetV').onclick = () => { if (carrito.length && !confirm('¿Cancelar esta venta? Se pierden los productos agregados.')) return; cerrarEspera(); };
+$('resetV').onclick = () => { if (carrito.length && !confirm('¿Cancelar esta venta? Se pierden los productos agregados.')) return; cerrarEspera(); $('busV').focus(); };
 
 $('vender').onclick = () => {
   if (!V.caja.abierta) return alert('La caja está cerrada. Ábrala en el menú Caja.');
@@ -770,6 +770,7 @@ $('vender').onclick = () => {
   if (!persistir(nd)) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
   $('resV').textContent = `Venta N° ${venta.id} registrada ✔ Total ${pesos(total)}` + (pago === 'EFECTIVO' ? ` · Cambio ${pesos(vuelto)}` : ` · Fiado a ${V.clientes[cliente]?.nombre || ''}`);
   cerrarEspera(); llenarClientes(esperas[activa].cliente); pintar(); pitar(true);
+  $('busV').focus();
 };
 
 /* Clientes */
