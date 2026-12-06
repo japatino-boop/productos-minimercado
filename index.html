@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Productos del minimercado</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0 auto;max-width:600px;padding:16px;background:#f5f5f2;color:#222}
+h1{font-size:1.3rem}
+input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #bbb;width:100%;margin-top:6px}
+button{background:#1f6f43;color:#fff;border:0;cursor:pointer}
+button.sec{background:#555}
+label{display:block;margin-top:10px;font-weight:600}
+.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}
+.row{display:flex;gap:8px}
+.row button{padding:8px}
+#msg{min-height:1.4em;color:#1f6f43}
+</style>
+</head>
+<body>
+<h1>Productos del minimercado</h1>
+
+<button id="scan" type="button">📷 Escanear con la cámara</button>
+<div id="reader"></div>
+<div id="msg" role="status"></div>
+
+<form id="form" class="card">
+  <label>Código de barras<input id="codigo" required autocomplete="off" inputmode="numeric"></label>
+  <label>Tipo de producto<input id="tipo" required list="tipos"></label>
+  <label>Marca<input id="marca" required></label>
+  <label>Peso o contenido<input id="peso" placeholder="Ej: 500 g, 1 L"></label>
+  <label>Valor ($)<input id="valor" type="number" min="0" step="1" required></label>
+  <button>Guardar producto</button>
+  <button type="button" class="sec" id="clear">Limpiar</button>
+</form>
+<datalist id="tipos"></datalist>
+
+<button id="export" type="button" class="sec">Exportar a Excel (CSV)</button>
+<input id="buscar" placeholder="Buscar por código, tipo o marca">
+<p id="total"></p>
+<div id="lista"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CAMPOS = ['codigo','tipo','marca','peso','valor'];
+const KEY = 'productosMinimercado';
+let db = {};
+try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+let scanner = null;
+
+function persistir(nueva) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(nueva));
+    db = nueva; return true;
+  } catch (e) {
+    $('msg').textContent = 'No se pudo guardar en este navegador.';
+    return false;
+  }
+}
+
+function cargar(codigo) {
+  const p = db[codigo];
+  $('codigo').value = codigo;
+  CAMPOS.slice(1).forEach(c => $(c).value = p ? p[c] : '');
+  $('msg').textContent = p ? 'Producto ya registrado: puede editarlo.' : 'Producto nuevo: complete los datos.';
+  $('tipo').focus();
+}
+
+function boton(texto, accion) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = texto; b.onclick = accion;
+  return b;
+}
+
+function pintar() {
+  const q = $('buscar').value.toLowerCase();
+  const todos = Object.values(db);
+  $('total').textContent = todos.length + ' productos';
+  $('lista').replaceChildren(...todos
+    .filter(p => (p.codigo + ' ' + p.tipo + ' ' + p.marca).toLowerCase().includes(q))
+    .map(p => {
+      const d = document.createElement('div'); d.className = 'card';
+      const t = document.createElement('div');
+      t.textContent = `${p.tipo} ${p.marca} ${p.peso} · $${Number(p.valor).toLocaleString('es-CO')} · ${p.codigo}`;
+      const r = document.createElement('div'); r.className = 'row';
+      r.append(
+        boton('Editar', () => { cargar(p.codigo); scrollTo(0, 0); }),
+        boton('Borrar', () => {
+          if (!confirm('¿Borrar este producto?')) return;
+          const n = {...db}; delete n[p.codigo];
+          if (persistir(n)) pintar();
+        })
+      );
+      d.append(t, r); return d;
+    }));
+  $('tipos').replaceChildren(...[...new Set(todos.map(p => p.tipo))].map(v => new Option(v)));
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const p = {};
+  CAMPOS.forEach(c => p[c] = $(c).value.trim());
+  if (!p.codigo) return;
+  if (persistir({...db, [p.codigo]: p})) {
+    $('form').reset(); pintar();
+    $('msg').textContent = 'Guardado ✔';
+    $('codigo').focus();
+  }
+};
+
+// Lector USB/Bluetooth: escribe el código y envía Enter
+$('codigo').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); cargar($('codigo').value.trim()); }
+});
+
+async function detener() {
+  if (!scanner) return;
+  const s = scanner; scanner = null;
+  try { await s.stop(); s.clear(); } catch (e) {}
+  $('scan').textContent = '📷 Escanear con la cámara';
+}
+
+$('scan').onclick = async () => {
+  if (scanner) return detener();
+  try {
+    scanner = new Html5Qrcode('reader');
+    $('scan').textContent = 'Detener cámara';
+    await scanner.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 260, height: 150}},
+      async codigo => {
+        if (!scanner) return;
+        await detener();
+        navigator.vibrate?.(100);
+        cargar(codigo);
+      });
+  } catch (e) {
+    scanner = null;
+    $('scan').textContent = '📷 Escanear con la cámara';
+    $('msg').textContent = 'No se pudo abrir la cámara. Revise el permiso y use una dirección https.';
+  }
+};
+
+$('export').onclick = () => {
+  const celda = v => {
+    let s = String(v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const filas = [CAMPOS, ...Object.values(db).map(p => CAMPOS.map(c => p[c]))];
+  const csv = '\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  a.download = 'productos.csv'; a.click();
+};
+
+$('clear').onclick = () => { $('form').reset(); $('msg').textContent = ''; };
+$('buscar').oninput = pintar;
+pintar();
+</script>
+</body>
+</html>
