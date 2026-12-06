@@ -3,128 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Productos del minimercado</title>
+<title>Inventario de productos</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;margin:0 auto;max-width:600px;padding:16px;background:#f5f5f2;color:#222}
-h1{font-size:1.3rem}
-input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #bbb;width:100%;margin-top:6px}
-button{background:#1f6f43;color:#fff;border:0;cursor:pointer}
-button.sec{background:#555}
-label{display:block;margin-top:10px;font-weight:600}
-.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}
-.row{display:flex;gap:8px}
-.row button{padding:8px}
-#opciones{max-height:240px;overflow-y:auto;border:1px solid #bbb;border-radius:8px;margin-top:4px}
-#opciones button{background:#fff;color:#222;text-align:left;margin:0;border-radius:0;border-bottom:1px solid #eee}
+html,body{margin:0;min-height:100%}
+body{font:14px "Segoe UI",system-ui,sans-serif;color:#1d2330;background:linear-gradient(#eef0f3,#fbfbfc)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23d0d3d8' stroke-width='6'%3E%3Cpolyline points='0,110 230,110 290,50 540,50'/%3E%3Cpolyline points='0,210 150,210 210,270 420,270'/%3E%3Cpolyline points='0,640 260,640 330,710 600,710'/%3E%3Cpolyline points='1200,120 980,120 920,60 760,60'/%3E%3Cpolyline points='1200,700 960,700 900,640 700,640'/%3E%3C/g%3E%3Cg fill='none' stroke='%23d9dbdf' stroke-width='3'%3E%3Ccircle cx='830' cy='420' r='270'/%3E%3Ccircle cx='830' cy='420' r='215'/%3E%3C/g%3E%3Cg fill='none' stroke='%23d0d3d8' stroke-width='22' stroke-dasharray='120 90'%3E%3Ccircle cx='830' cy='420' r='330'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='%23c8cbd0' stroke-width='3'%3E%3Ccircle cx='540' cy='50' r='10'/%3E%3Ccircle cx='420' cy='270' r='10'/%3E%3Ccircle cx='600' cy='710' r='10'/%3E%3Ccircle cx='760' cy='60' r='10'/%3E%3Ccircle cx='700' cy='640' r='10'/%3E%3C/g%3E%3C/svg%3E")}
+.marca-agua{position:fixed;inset:auto 0 8% 0;z-index:-1;text-align:center;pointer-events:none;color:rgba(130,135,145,.28);line-height:1}
+.marca-agua b{display:block;font-size:clamp(42px,12vw,120px);letter-spacing:.04em}
+.marca-agua span{font-size:clamp(14px,3vw,30px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+.menubar{display:flex;flex-wrap:wrap;gap:2px;padding:3px 6px;background:#f2f2f2;border-bottom:1px solid #c4c4c4;position:sticky;top:0;z-index:5}
+.menubar>button,.dd>button{background:none;border:1px solid transparent;border-radius:3px;padding:6px 12px;color:#1d2330}
+.menubar>button:hover,.dd>button:hover{background:#dbe8f8;border-color:#a8c3e6}
+.dd{position:relative}
+.ddc{position:absolute;left:0;top:100%;min-width:240px;background:#fff;border:1px solid #9a9a9a;box-shadow:2px 3px 8px rgba(0,0,0,.25);z-index:6}
+.ddc button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 14px}
+.ddc button:hover{background:#cfe3fb}
+
+.win{background:#fff;border:1px solid #7f93ad;border-radius:6px 6px 2px 2px;box-shadow:0 4px 14px rgba(40,60,90,.2);margin:14px auto;max-width:1100px;overflow:hidden}
+.titulo{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#e3ebf6,#c8d6e8);border-bottom:1px solid #8ea3bf;font-weight:600;font-size:13px}
+.cuerpo{padding:12px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barra input[type=search]{flex:1 1 220px}
+input,select{padding:8px 10px;border:1px solid #96a4b8;border-radius:3px;background:#fff;width:100%}
+.btn{background:linear-gradient(#fdfdfd,#e6ebf2);border:1px solid #8b9bb2;border-radius:3px;padding:8px 14px;color:#1d2330;width:auto}
+.btn:hover{background:#dbe8f8}
+.btn.pri{background:linear-gradient(#3b8f5c,#26703f);color:#fff;border-color:#1c5a32}
+.btn.pel{color:#a11d1d}
+.tabla{overflow:auto;max-height:62vh;border:1px solid #a9b6c8;margin-top:10px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}
+th{position:sticky;top:0;background:linear-gradient(#f7f9fc,#dde5ef);text-align:left;padding:7px 8px;border-bottom:1px solid #98a8bf;border-right:1px solid #cdd6e2;white-space:nowrap}
+td{padding:6px 8px;border-right:1px solid #e1e7f0}
+tbody tr{cursor:pointer}
+tbody tr:nth-child(odd){background:#dbe7f5}
+tbody tr:hover{background:#2f7fd6;color:#fff}
+td.n,th.n{text-align:right}
+.pie{margin-top:8px;font-size:13px;color:#39465a}
+.aviso{margin:8px 0 0;min-height:1.3em;color:#1c5a32;font-weight:600}
+
+dialog{border:1px solid #7f93ad;border-radius:6px;padding:0;width:min(520px,calc(100vw - 20px));max-height:94vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(30,40,60,.45)}
+dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cerrar{margin-left:auto;background:none;border:0;font-size:18px;line-height:1;padding:2px 6px;border-radius:3px}
+.cerrar:hover{background:#c0392b;color:#fff}
+#opciones{max-height:220px;overflow-y:auto;border:1px solid #96a4b8;margin-top:3px;background:#fff}
+#opciones button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:8px 10px}
+#opciones button:hover{background:#cfe3fb}
 #tipo,#marca,#peso,#opciones button{text-transform:uppercase}
 #tipo::placeholder,#peso::placeholder{text-transform:none}
-#msg{min-height:1.4em;color:#1f6f43}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
+.rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
+@media(max-width:600px){table{min-width:0;font-size:12px}th,td{padding:5px 4px}th:nth-child(5),td:nth-child(5){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 </style>
 </head>
 <body>
-<h1>Productos del minimercado</h1>
+<div class="marca-agua" aria-hidden="true"><b>INVENTARIO</b><span>de productos</span></div>
 
-<button id="scan" type="button">📷 Escanear con la cámara</button>
-<div id="reader"></div>
-<div id="msg" role="status"></div>
+<nav class="menubar">
+  <button type="button" id="mNuevo">➕ Nuevo artículo</button>
+  <button type="button" id="mConteo">📋 Toma de inventario</button>
+  <button type="button" id="mTodos">Listar todos</button>
+  <div class="dd">
+    <button type="button" id="mArchivo">💾 Copia de seguridad ▾</button>
+    <div class="ddc" id="ddc" hidden>
+      <button type="button" id="export">Guardar copia (CSV para Excel)</button>
+      <button type="button" id="import">Importar copia</button>
+    </div>
+  </div>
+  <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
+</nav>
 
-<form id="form" class="card">
-  <label>Código de barras<input id="codigo" required autocomplete="off" inputmode="numeric"></label>
-  <label for="tipo">Tipo de producto</label>
-  <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba para buscar">
-  <div id="opciones" hidden></div>
-  <label>Marca<input id="marca" required></label>
-  <label>Peso o contenido<input id="peso" placeholder="Ej: 500 g, 1 L"></label>
-  <label>Precio de compra ($)<input id="compra" type="number" min="0" step="any" placeholder="Opcional"></label>
-  <label>Precio de venta ($)<input id="valor" type="number" min="0" step="any" required></label>
-  <p id="ganancia"></p>
-  <button>Guardar producto</button>
-  <button type="button" class="sec" id="clear">Limpiar</button>
-</form>
+<section class="win">
+  <div class="titulo">🔎 Consulta de inventario</div>
+  <div class="cuerpo">
+    <div class="barra">
+      <input id="buscar" type="search" placeholder="Buscar por código, tipo, marca o peso" autocomplete="off">
+    </div>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Categoría</th><th>Código</th><th>Producto</th><th class="n">Cant.</th><th class="n">Costo</th><th class="n">Venta</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="pie" id="pie"></div>
+    <div class="aviso" id="msg" role="status"></div>
+  </div>
+</section>
 
-<button id="export" type="button" class="sec">Guardar copia de seguridad (CSV para Excel)</button>
-<button id="import" type="button" class="sec">Importar copia de seguridad</button>
-<input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
-<input id="buscar" placeholder="Buscar por código, tipo o marca">
-<p id="total"></p>
-<div id="lista"></div>
+<!-- Artículo -->
+<dialog id="dArt">
+  <div class="titulo"><span id="tArt">Nuevo artículo</span><button type="button" class="cerrar" id="xArt" aria-label="Cerrar">✕</button></div>
+  <form class="cuerpo" id="form">
+    <button type="button" class="btn" id="scanA">📷 Escanear código</button>
+    <div id="readerA"></div>
+    <label for="codigo">Código de barras</label>
+    <input id="codigo" required autocomplete="off" inputmode="numeric">
+    <label for="tipo">Tipo de producto (categoría)</label>
+    <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba para buscar">
+    <div id="opciones" hidden></div>
+    <div class="dos">
+      <div><label for="marca">Marca</label><input id="marca" required></div>
+      <div><label for="peso">Peso o contenido</label><input id="peso" placeholder="Ej: 500 g, 1 L"></div>
+    </div>
+    <div class="dos">
+      <div><label for="cantidad">Cantidad en inventario</label><input id="cantidad" type="number" min="0" step="any" placeholder="0"></div>
+      <div><label for="compra">Precio de compra ($)</label><input id="compra" type="number" min="0" step="any" placeholder="Opcional"></div>
+    </div>
+    <label for="valor">Precio de venta ($)</label>
+    <input id="valor" type="number" min="0" step="any" required>
+    <p id="ganancia" class="aviso"></p>
+    <div class="acciones">
+      <button class="btn pri">Guardar</button>
+      <button type="button" class="btn" id="cancelar">Cancelar</button>
+      <button type="button" class="btn pel" id="borrar" hidden>Eliminar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Toma de inventario -->
+<dialog id="dConteo">
+  <div class="titulo"><span>📋 Toma de inventario</span><button type="button" class="cerrar" id="xConteo" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <p style="margin:0">Cada código que escanee suma unidades a ese producto. Si el código no existe, le pide crear el artículo.</p>
+    <button type="button" class="btn" id="scanC" style="margin-top:8px">📷 Escanear con la cámara</button>
+    <div id="readerC"></div>
+    <label for="codigoC" style="display:block;margin-top:9px;font-weight:600">Código (o escanee con lector y Enter)</label>
+    <input id="codigoC" autocomplete="off" inputmode="numeric">
+    <label for="paso" style="display:block;margin-top:9px;font-weight:600">Unidades que suma cada lectura</label>
+    <input id="paso" type="number" min="1" step="1" value="1">
+    <div class="gran" id="resC" aria-live="polite">Esperando lectura…</div>
+    <ul class="rec" id="rec"></ul>
+    <div class="acciones">
+      <button type="button" class="btn" id="deshacer">↩ Deshacer última</button>
+      <button type="button" class="btn pel" id="reiniciar">Poner todas las cantidades en 0</button>
+    </div>
+  </div>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
-const CAMPOS = ['codigo','tipo','marca','peso','compra','valor'];
+const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor'];
 const KEY = 'productosMinimercado';
 let db = {};
 try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-let scanner = null;
-let editando = null; // código del producto cargado para editar
-const pesos = n => '$' + Number(n).toLocaleString('es-CO');
-function textoGanancia(compra, venta) {
-  if (!compra || !venta) return '';
-  const g = venta - compra;
-  return `Ganancia: ${pesos(g)}` + (Number(compra) > 0 ? ` (${Math.round(g / compra * 100)}% sobre la compra)` : '');
-}
-const mayus = t => String(t).toLocaleUpperCase('es-CO');
-// Pasa a mayúscula los productos guardados antes
+const mayus = t => String(t ?? '').toLocaleUpperCase('es-CO');
+const limpio = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
 Object.values(db).forEach(p => ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c])));
 
 function persistir(nueva) {
+  try { localStorage.setItem(KEY, JSON.stringify(nueva)); db = nueva; return true; }
+  catch (e) { $('msg').textContent = 'No se pudo guardar en este navegador.'; return false; }
+}
+function el(tag, texto, clase) {
+  const e = document.createElement(tag);
+  if (texto != null) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+function boton(texto, accion) {
+  const b = el('button', texto); b.type = 'button'; b.onclick = accion; return b;
+}
+const nombre = p => [p.tipo, p.marca, p.peso].filter(Boolean).join(' ');
+
+/* ---------- Consulta ---------- */
+function pintar() {
+  const q = limpio($('buscar').value);
+  const todos = Object.values(db).sort((a, b) => (a.tipo + a.marca + a.peso).localeCompare(b.tipo + b.marca + b.peso, 'es'));
+  const lista = q ? todos.filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)) : todos;
+  const filas = lista.map(p => {
+    const tr = document.createElement('tr');
+    tr.onclick = () => abrirArticulo(p.codigo);
+    const c = (t, n) => { const td = el('td', t, n ? 'n' : ''); tr.append(td); };
+    c(p.tipo); c(p.codigo); c([p.marca, p.peso].filter(Boolean).join(' ')); c(Number(p.cantidad) || 0, 1);
+    c(p.compra ? pesos(p.compra) : '', 1); c(pesos(p.valor), 1);
+    return tr;
+  });
+  if (!filas.length) {
+    const tr = document.createElement('tr'); const td = el('td', todos.length ? 'Sin resultados.' : 'Aún no hay productos. Toque "Nuevo artículo".');
+    td.colSpan = 6; tr.append(td); filas.push(tr);
+  }
+  $('tbody').replaceChildren(...filas);
+  const u = todos.reduce((s, p) => s + (Number(p.cantidad) || 0), 0);
+  const costo = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.compra) || 0), 0);
+  const venta = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.valor) || 0), 0);
+  $('pie').textContent = `${todos.length} productos${q ? ` (mostrando ${lista.length})` : ''} · ${u} unidades · Inventario a costo ${pesos(costo)} · a venta ${pesos(venta)}`;
+}
+$('buscar').oninput = pintar;
+$('mTodos').onclick = () => { $('buscar').value = ''; pintar(); };
+
+/* ---------- Cámara ---------- */
+let scanner = null, ultimo = {c: '', t: 0};
+async function parar() {
+  const s = scanner; scanner = null;
+  if (s) { try { await s.stop(); s.clear(); } catch (e) {} }
+  $('scanA').textContent = '📷 Escanear código';
+  $('scanC').textContent = '📷 Escanear con la cámara';
+}
+async function escanear(contenedor, btn, alLeer) {
+  if (scanner) return parar();
   try {
-    localStorage.setItem(KEY, JSON.stringify(nueva));
-    db = nueva; return true;
+    scanner = new Html5Qrcode(contenedor);
+    btn.textContent = 'Detener cámara';
+    await scanner.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 260, height: 150}}, txt => {
+      const ahora = Date.now();
+      if (txt === ultimo.c && ahora - ultimo.t < 2500) { ultimo.t = ahora; return; }
+      ultimo = {c: txt, t: ahora};
+      navigator.vibrate?.(80);
+      alLeer(txt);
+    });
   } catch (e) {
-    $('msg').textContent = 'No se pudo guardar en este navegador.';
-    return false;
+    scanner = null; await parar();
+    alert('No se pudo abrir la cámara. Revise el permiso y que la página abra con https.');
   }
 }
-
-function cargar(codigo) {
-  const p = db[codigo];
-  $('codigo').value = codigo;
-  CAMPOS.slice(1).forEach(c => $(c).value = p?.[c] ?? '');
-  editando = p ? codigo : null;
-  verGanancia();
-  $('msg').textContent = p ? 'Producto ya registrado: puede editarlo.' : 'Producto nuevo: complete los datos.';
-  $('opciones').hidden = true;
-  $('marca').focus();
-  if (!p) $('tipo').focus();
+function pitar(ok) {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    const o = a.createOscillator(); o.frequency.value = ok ? 880 : 300; o.connect(a.destination);
+    o.start(); o.stop(a.currentTime + 0.12);
+  } catch (e) {}
 }
 
-function verGanancia() {
-  $('ganancia').textContent = textoGanancia($('compra').value, $('valor').value);
-}
-
-function boton(texto, accion) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = texto; b.onclick = accion;
-  return b;
-}
-
-function pintar() {
-  const q = $('buscar').value.toLowerCase();
-  const todos = Object.values(db);
-  $('total').textContent = todos.length + ' productos';
-  $('lista').replaceChildren(...todos
-    .filter(p => (p.codigo + ' ' + p.tipo + ' ' + p.marca).toLowerCase().includes(q))
-    .map(p => {
-      const d = document.createElement('div'); d.className = 'card';
-      const t = document.createElement('div');
-      t.textContent = `${p.tipo} ${p.marca} ${p.peso} · Venta ${pesos(p.valor)} · ${p.codigo}` +
-        (p.compra ? ` · Compra ${pesos(p.compra)} · ${textoGanancia(p.compra, p.valor)}` : '');
-      const r = document.createElement('div'); r.className = 'row';
-      r.append(
-        boton('Editar', () => { cargar(p.codigo); scrollTo(0, 0); }),
-        boton('Borrar', () => {
-          if (!confirm('¿Borrar este producto?')) return;
-          const n = {...db}; delete n[p.codigo];
-          if (persistir(n)) pintar();
-        })
-      );
-      d.append(t, r); return d;
-    }));
-}
-
+/* ---------- Tipos ---------- */
 const TIPOS = ['Aceites y grasas','Aguas','Arepas y masas','Arroz','Aseo del hogar','Aseo personal','Avenas y cereales',
   'Azúcar, panela y endulzantes','Bebidas energizantes e hidratantes','Café, chocolate e infusiones','Carnes frías y embutidos',
   'Carnes, pollo y pescado','Cervezas','Cigarrillos','Condimentos y especias','Confitería y dulces','Congelados',
@@ -132,8 +241,6 @@ const TIPOS = ['Aceites y grasas','Aguas','Arepas y masas','Arroz','Aseo del hog
   'Galletas','Gaseosas','Granos','Harinas','Helados','Huevos','Jugos y refrescos','Lácteos','Licores','Mascotas',
   'Mecato y snacks','Panadería','Papel higiénico y servilletas','Papelería','Pastas','Sal','Salsas y aderezos',
   'Sopas y caldos','Verduras y tubérculos','Otros'];
-const limpio = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
 function mostrarTipos(filtro) {
   const todos = [...new Set([...TIPOS.map(mayus), ...Object.values(db).map(p => p.tipo)])]
     .sort((a, b) => a.localeCompare(b, 'es'));
@@ -145,63 +252,126 @@ function mostrarTipos(filtro) {
 }
 $('tipo').addEventListener('click', () => mostrarTipos(''));
 $('tipo').addEventListener('input', () => mostrarTipos($('tipo').value));
-document.addEventListener('click', e => {
-  if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
-});
 $('form').addEventListener('focusin', e => {
   if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
 });
-$('form').addEventListener('reset', () => {
-  $('opciones').hidden = true; editando = null; $('ganancia').textContent = '';
+$('form').addEventListener('click', e => {
+  if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
 });
+
+/* ---------- Artículo ---------- */
+let editando = null;
+function verGanancia() {
+  const c = Number($('compra').value), v = Number($('valor').value);
+  $('ganancia').textContent = (c && v) ? `Ganancia: ${pesos(v - c)} (${Math.round((v - c) / c * 100)}% sobre la compra)` : '';
+}
 $('compra').oninput = $('valor').oninput = verGanancia;
+
+function llenar(codigo, p) {
+  $('form').reset();
+  $('codigo').value = codigo || '';
+  if (p) CAMPOS.slice(1).forEach(c => $(c).value = p[c] ?? '');
+  editando = p ? codigo : null;
+  $('codigo').readOnly = !!p;
+  $('borrar').hidden = !p;
+  $('tArt').textContent = p ? 'Editar artículo' : 'Nuevo artículo';
+  $('opciones').hidden = true;
+  verGanancia();
+}
+function abrirArticulo(codigo, codigoNuevo) {
+  parar();
+  llenar(codigo || codigoNuevo || '', codigo ? db[codigo] : null);
+  if (!$('dArt').open) $('dArt').showModal();
+  if (!codigo && codigoNuevo) $('tipo').focus(); else if (!codigo) $('codigo').focus();
+}
+$('mNuevo').onclick = () => abrirArticulo();
+$('cancelar').onclick = $('xArt').onclick = () => $('dArt').close();
+$('dArt').addEventListener('close', parar);
+$('scanA').onclick = () => escanear('readerA', $('scanA'), async txt => {
+  await parar();
+  if (db[txt]) llenar(txt, db[txt]); else { $('codigo').value = txt; $('tipo').focus(); }
+});
+$('codigo').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const c = $('codigo').value.trim();
+  if (!editando && db[c]) llenar(c, db[c]); else $('tipo').focus();
+});
 
 $('form').onsubmit = e => {
   e.preventDefault();
   const p = {};
   CAMPOS.forEach(c => p[c] = $(c).value.trim());
   ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
+  p.cantidad = Number(p.cantidad) || 0;
   if (!p.codigo) return;
   const previo = db[p.codigo];
   if (previo && editando !== p.codigo &&
-      !confirm(`Este código ya existe: ${previo.tipo} ${previo.marca}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
+      !confirm(`Este código ya existe: ${nombre(previo)}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
   if (persistir({...db, [p.codigo]: p})) {
-    $('form').reset(); pintar();
-    $('msg').textContent = 'Guardado ✔';
-    $('codigo').focus();
+    $('dArt').close(); pintar();
+    $('msg').textContent = 'Guardado ✔ ' + nombre(p);
   }
 };
+$('borrar').onclick = () => {
+  if (!editando || !confirm('¿Eliminar este artículo?')) return;
+  const n = {...db}; delete n[editando];
+  if (persistir(n)) { $('dArt').close(); pintar(); $('msg').textContent = 'Artículo eliminado.'; }
+};
 
-// Lector USB/Bluetooth: escribe el código y envía Enter
-$('codigo').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); cargar($('codigo').value.trim()); }
-});
-
-async function detener() {
-  if (!scanner) return;
-  const s = scanner; scanner = null;
-  try { await s.stop(); s.clear(); } catch (e) {}
-  $('scan').textContent = '📷 Escanear con la cámara';
+/* ---------- Toma de inventario ---------- */
+let recientes = [];
+function pintarRecientes() {
+  $('rec').replaceChildren(...recientes.slice(0, 8).map(r => {
+    const p = db[r.codigo];
+    return el('li', `${p ? nombre(p) : r.codigo}: ${r.antes} → ${r.despues}`);
+  }));
 }
-
-$('scan').onclick = async () => {
-  if (scanner) return detener();
-  try {
-    scanner = new Html5Qrcode('reader');
-    $('scan').textContent = 'Detener cámara';
-    await scanner.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 260, height: 150}},
-      async codigo => {
-        if (!scanner) return;
-        await detener();
-        navigator.vibrate?.(100);
-        cargar(codigo);
-      });
-  } catch (e) {
-    scanner = null;
-    $('scan').textContent = '📷 Escanear con la cámara';
-    $('msg').textContent = 'No se pudo abrir la cámara. Revise el permiso y use una dirección https.';
+function registrar(codigo) {
+  codigo = codigo.trim();
+  if (!codigo) return;
+  const p = db[codigo];
+  if (!p) {
+    pitar(false);
+    $('resC').textContent = `Producto nuevo (${codigo}). Complete los datos.`;
+    abrirArticulo(null, codigo);
+    return;
+  }
+  const paso = Math.max(1, parseInt($('paso').value) || 1);
+  const antes = Number(p.cantidad) || 0;
+  if (!persistir({...db, [codigo]: {...p, cantidad: antes + paso}})) return;
+  recientes.unshift({codigo, antes, despues: antes + paso});
+  pitar(true);
+  $('resC').textContent = `${nombre(p)} — cantidad: ${antes + paso}`;
+  pintarRecientes(); pintar();
+}
+$('mConteo').onclick = () => { $('dConteo').showModal(); $('codigoC').focus(); };
+$('xConteo').onclick = () => $('dConteo').close();
+$('dConteo').addEventListener('close', parar);
+$('scanC').onclick = () => escanear('readerC', $('scanC'), registrar);
+$('codigoC').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  registrar($('codigoC').value); $('codigoC').value = '';
+});
+$('deshacer').onclick = () => {
+  const r = recientes.shift();
+  if (!r || !db[r.codigo]) return;
+  if (persistir({...db, [r.codigo]: {...db[r.codigo], cantidad: r.antes}})) {
+    $('resC').textContent = `Deshecho: ${nombre(db[r.codigo])} vuelve a ${r.antes}`;
+    pintarRecientes(); pintar();
   }
 };
+$('reiniciar').onclick = () => {
+  if (!confirm('Esto pone en 0 la cantidad de TODOS los productos para empezar un conteo nuevo. Guarde antes una copia de seguridad. ¿Continuar?')) return;
+  const n = {};
+  Object.values(db).forEach(p => n[p.codigo] = {...p, cantidad: 0});
+  if (persistir(n)) { recientes = []; pintarRecientes(); pintar(); $('resC').textContent = 'Cantidades en 0. Puede empezar el conteo.'; }
+};
+
+/* ---------- Copia de seguridad ---------- */
+$('mArchivo').onclick = e => { e.stopPropagation(); $('ddc').hidden = !$('ddc').hidden; };
+document.addEventListener('click', () => $('ddc').hidden = true);
 
 $('export').onclick = () => {
   const celda = v => {
@@ -210,16 +380,15 @@ $('export').onclick = () => {
     return '"' + s.replace(/"/g, '""') + '"';
   };
   const filas = [CAMPOS, ...Object.values(db).map(p => CAMPOS.map(c => p[c]))];
-  const csv = '\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n');
+  const csv = '﻿' + filas.map(f => f.map(celda).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
-  a.download = `productos-${new Date().toLocaleDateString('sv-SE')}.csv`; a.click();
+  a.download = `inventario-${new Date().toLocaleDateString('sv-SE')}.csv`; a.click();
 };
 
 function leerCSV(texto) {
-  texto = texto.replace(/^\ufeff/, '');
-  const cab = texto.split(/\r?\n/)[0];
-  const sep = cab.includes(';') ? ';' : ',';
+  texto = texto.replace(/^﻿/, '');
+  const sep = texto.split(/\r?\n/)[0].includes(';') ? ';' : ',';
   const filas = [];
   let fila = [], v = '', comillas = false;
   for (let i = 0; i < texto.length; i++) {
@@ -236,7 +405,6 @@ function leerCSV(texto) {
   if (v || fila.length) { fila.push(v); filas.push(fila); }
   return filas;
 }
-
 $('import').onclick = () => $('archivo').click();
 $('archivo').onchange = async () => {
   const f = $('archivo').files[0];
@@ -253,30 +421,27 @@ $('archivo').onchange = async () => {
     let omitidos = 0;
     filas.filter(x => x.some(v => v.trim())).forEach(x => {
       const p = {};
-      CAMPOS.forEach(c => p[c] = (x[col.indexOf(c)] ?? '').trim().replace(/^'(?=[=+\-@])/, ''));
+      CAMPOS.forEach(c => p[c] = (col.includes(c) ? (x[col.indexOf(c)] ?? '') : '').trim().replace(/^'(?=[=+\-@])/, ''));
       ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
       const numero = n => n !== '' && Number(n) >= 0;
-      // Excel puede dañar códigos largos (7,70E+12): esas filas no se importan
-      if (!p.codigo || /^\d+([.,]\d+)?E\+\d+$/i.test(p.codigo) || !numero(p.valor) || (p.compra && !numero(p.compra))) omitidos++;
-      else nuevos[p.codigo] = p;
+      if (!p.codigo || /^\d+([.,]\d+)?E\+\d+$/i.test(p.codigo) || !numero(p.valor) ||
+          (p.compra && !numero(p.compra)) || (p.cantidad && !numero(p.cantidad))) omitidos++;
+      else { p.cantidad = Number(p.cantidad) || 0; nuevos[p.codigo] = p; }
     });
     const total = Object.keys(nuevos).length;
     const repetidos = Object.keys(nuevos).filter(c => db[c]).length;
-    if (!total) $('msg').textContent = 'El archivo no tiene productos válidos.';
+    let texto2;
+    if (!total) texto2 = 'El archivo no tiene productos válidos.';
     else if (confirm(`Se importarán ${total} productos (${repetidos} reemplazan a los que ya existen). Filas omitidas: ${omitidos}. ¿Continuar?`)
-             && persistir({...db, ...nuevos})) {
-      $('form').reset(); pintar();
-      $('msg').textContent = `Importados ${total} productos ✔`;
-    }
-    alert($('msg').textContent || 'Importación cancelada.');
+             && persistir({...db, ...nuevos})) { pintar(); texto2 = `Importados ${total} productos ✔`; }
+    else texto2 = 'Importación cancelada.';
+    $('msg').textContent = texto2; alert(texto2);
   } catch (e) {
     alert('No se pudo leer el archivo. Use una copia de seguridad CSV hecha con esta app.');
   }
   $('archivo').value = '';
 };
 
-$('clear').onclick = () => { $('form').reset(); $('msg').textContent = ''; };
-$('buscar').oninput = pintar;
 pintar();
 </script>
 </body>
