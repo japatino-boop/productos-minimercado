@@ -37,23 +37,34 @@ label{display:block;margin-top:10px;font-weight:600}
   <div id="opciones" hidden></div>
   <label>Marca<input id="marca" required></label>
   <label>Peso o contenido<input id="peso" placeholder="Ej: 500 g, 1 L"></label>
-  <label>Valor ($)<input id="valor" type="number" min="0" step="1" required></label>
+  <label>Precio de compra ($)<input id="compra" type="number" min="0" step="any" placeholder="Opcional"></label>
+  <label>Precio de venta ($)<input id="valor" type="number" min="0" step="any" required></label>
+  <p id="ganancia"></p>
   <button>Guardar producto</button>
   <button type="button" class="sec" id="clear">Limpiar</button>
 </form>
 
-<button id="export" type="button" class="sec">Exportar a Excel (CSV)</button>
+<button id="export" type="button" class="sec">Guardar copia de seguridad (CSV para Excel)</button>
+<button id="import" type="button" class="sec">Importar copia de seguridad</button>
+<input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
 <input id="buscar" placeholder="Buscar por código, tipo o marca">
 <p id="total"></p>
 <div id="lista"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const CAMPOS = ['codigo','tipo','marca','peso','valor'];
+const CAMPOS = ['codigo','tipo','marca','peso','compra','valor'];
 const KEY = 'productosMinimercado';
 let db = {};
 try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 let scanner = null;
+let editando = null; // código del producto cargado para editar
+const pesos = n => '$' + Number(n).toLocaleString('es-CO');
+function textoGanancia(compra, venta) {
+  if (!compra || !venta) return '';
+  const g = venta - compra;
+  return `Ganancia: ${pesos(g)}` + (Number(compra) > 0 ? ` (${Math.round(g / compra * 100)}% sobre la compra)` : '');
+}
 const mayus = t => String(t).toLocaleUpperCase('es-CO');
 // Pasa a mayúscula los productos guardados antes
 Object.values(db).forEach(p => ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c])));
@@ -71,11 +82,17 @@ function persistir(nueva) {
 function cargar(codigo) {
   const p = db[codigo];
   $('codigo').value = codigo;
-  CAMPOS.slice(1).forEach(c => $(c).value = p ? p[c] : '');
+  CAMPOS.slice(1).forEach(c => $(c).value = p?.[c] ?? '');
+  editando = p ? codigo : null;
+  verGanancia();
   $('msg').textContent = p ? 'Producto ya registrado: puede editarlo.' : 'Producto nuevo: complete los datos.';
   $('opciones').hidden = true;
   $('marca').focus();
   if (!p) $('tipo').focus();
+}
+
+function verGanancia() {
+  $('ganancia').textContent = textoGanancia($('compra').value, $('valor').value);
 }
 
 function boton(texto, accion) {
@@ -93,7 +110,8 @@ function pintar() {
     .map(p => {
       const d = document.createElement('div'); d.className = 'card';
       const t = document.createElement('div');
-      t.textContent = `${p.tipo} ${p.marca} ${p.peso} · $${Number(p.valor).toLocaleString('es-CO')} · ${p.codigo}`;
+      t.textContent = `${p.tipo} ${p.marca} ${p.peso} · Venta ${pesos(p.valor)} · ${p.codigo}` +
+        (p.compra ? ` · Compra ${pesos(p.compra)} · ${textoGanancia(p.compra, p.valor)}` : '');
       const r = document.createElement('div'); r.className = 'row';
       r.append(
         boton('Editar', () => { cargar(p.codigo); scrollTo(0, 0); }),
@@ -133,7 +151,10 @@ document.addEventListener('click', e => {
 $('form').addEventListener('focusin', e => {
   if (e.target !== $('tipo') && !$('opciones').contains(e.target)) $('opciones').hidden = true;
 });
-$('form').addEventListener('reset', () => $('opciones').hidden = true);
+$('form').addEventListener('reset', () => {
+  $('opciones').hidden = true; editando = null; $('ganancia').textContent = '';
+});
+$('compra').oninput = $('valor').oninput = verGanancia;
 
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -141,6 +162,9 @@ $('form').onsubmit = e => {
   CAMPOS.forEach(c => p[c] = $(c).value.trim());
   ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
   if (!p.codigo) return;
+  const previo = db[p.codigo];
+  if (previo && editando !== p.codigo &&
+      !confirm(`Este código ya existe: ${previo.tipo} ${previo.marca}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
   if (persistir({...db, [p.codigo]: p})) {
     $('form').reset(); pintar();
     $('msg').textContent = 'Guardado ✔';
@@ -181,7 +205,7 @@ $('scan').onclick = async () => {
 
 $('export').onclick = () => {
   const celda = v => {
-    let s = String(v);
+    let s = String(v ?? '');
     if (/^[=+\-@]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
@@ -189,7 +213,66 @@ $('export').onclick = () => {
   const csv = '\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
-  a.download = 'productos.csv'; a.click();
+  a.download = `productos-${new Date().toLocaleDateString('sv-SE')}.csv`; a.click();
+};
+
+function leerCSV(texto) {
+  texto = texto.replace(/^\ufeff/, '');
+  const cab = texto.split(/\r?\n/)[0];
+  const sep = cab.includes(';') ? ';' : ',';
+  const filas = [];
+  let fila = [], v = '', comillas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const ch = texto[i];
+    if (comillas) {
+      if (ch !== '"') v += ch;
+      else if (texto[i + 1] === '"') { v += '"'; i++; }
+      else comillas = false;
+    } else if (ch === '"') comillas = true;
+    else if (ch === sep) { fila.push(v); v = ''; }
+    else if (ch === '\n') { fila.push(v); filas.push(fila); fila = []; v = ''; }
+    else if (ch !== '\r') v += ch;
+  }
+  if (v || fila.length) { fila.push(v); filas.push(fila); }
+  return filas;
+}
+
+$('import').onclick = () => $('archivo').click();
+$('archivo').onchange = async () => {
+  const f = $('archivo').files[0];
+  if (!f) return;
+  try {
+    const bytes = await f.arrayBuffer();
+    let texto;
+    try { texto = new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
+    catch (e) { texto = new TextDecoder('windows-1252').decode(bytes); }
+    const [cab, ...filas] = leerCSV(texto);
+    const col = cab.map(c => c.trim().toLowerCase());
+    if (!['codigo','tipo','marca','valor'].every(c => col.includes(c))) throw new Error('formato');
+    const nuevos = {};
+    let omitidos = 0;
+    filas.filter(x => x.some(v => v.trim())).forEach(x => {
+      const p = {};
+      CAMPOS.forEach(c => p[c] = (x[col.indexOf(c)] ?? '').trim().replace(/^'(?=[=+\-@])/, ''));
+      ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
+      const numero = n => n !== '' && Number(n) >= 0;
+      // Excel puede dañar códigos largos (7,70E+12): esas filas no se importan
+      if (!p.codigo || /^\d+([.,]\d+)?E\+\d+$/i.test(p.codigo) || !numero(p.valor) || (p.compra && !numero(p.compra))) omitidos++;
+      else nuevos[p.codigo] = p;
+    });
+    const total = Object.keys(nuevos).length;
+    const repetidos = Object.keys(nuevos).filter(c => db[c]).length;
+    if (!total) $('msg').textContent = 'El archivo no tiene productos válidos.';
+    else if (confirm(`Se importarán ${total} productos (${repetidos} reemplazan a los que ya existen). Filas omitidas: ${omitidos}. ¿Continuar?`)
+             && persistir({...db, ...nuevos})) {
+      $('form').reset(); pintar();
+      $('msg').textContent = `Importados ${total} productos ✔`;
+    }
+    alert($('msg').textContent || 'Importación cancelada.');
+  } catch (e) {
+    alert('No se pudo leer el archivo. Use una copia de seguridad CSV hecha con esta app.');
+  }
+  $('archivo').value = '';
 };
 
 $('clear').onclick = () => { $('form').reset(); $('msg').textContent = ''; };
