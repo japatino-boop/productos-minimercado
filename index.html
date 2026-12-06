@@ -61,7 +61,21 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){table{min-width:0;font-size:12px}th,td{padding:5px 4px}th:nth-child(5),td:nth-child(5){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+dialog.ancho{width:min(900px,calc(100vw - 20px))}
+input[type=radio]{width:auto}
+.pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
+.totalV{font-size:30px;font-weight:800;text-align:right;background:#d9f2e3;border:1px solid #9fcfb2;border-radius:4px;padding:6px 12px;margin-top:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #e3e8ef}
+.kv.fuerte{font-weight:800;font-size:16px}
+.peq{padding:2px 8px}
+.chica{max-height:34vh}
+.plana tbody tr{cursor:default}
+.plana tbody tr:hover{background:#c9dcf3;color:#1d2330}
+.sug{border:1px solid #96a4b8;background:#fff;max-height:200px;overflow-y:auto;margin-top:3px}
+.sug button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:8px 10px}
+.sug button:hover{background:#cfe3fb}
+h4{margin:12px 0 6px}
 </style>
 </head>
 <body>
@@ -71,11 +85,17 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
   <button type="button" id="mNuevo">➕ Nuevo artículo</button>
   <button type="button" id="mConteo">📋 Toma de inventario</button>
   <button type="button" id="mTodos">Listar todos</button>
+  <button type="button" id="mVenta">🛒 Venta</button>
+  <button type="button" id="mCaja">💰 Caja</button>
+  <button type="button" id="mClientes">👥 Clientes</button>
+  <button type="button" id="mVentas">🧾 Ventas y devoluciones</button>
   <div class="dd">
     <button type="button" id="mArchivo">💾 Copia de seguridad ▾</button>
     <div class="ddc" id="ddc" hidden>
-      <button type="button" id="export">Guardar copia (CSV para Excel)</button>
-      <button type="button" id="import">Importar copia</button>
+      <button type="button" id="export">Guardar productos (CSV para Excel)</button>
+      <button type="button" id="import">Importar copia de productos</button>
+      <button type="button" id="expFull">Guardar copia COMPLETA (productos y ventas)</button>
+      <button type="button" id="impFull">Importar copia COMPLETA</button>
     </div>
   </div>
   <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
@@ -88,7 +108,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
       <input id="buscar" type="search" placeholder="Buscar por código, tipo, nombre o peso" autocomplete="off">
     </div>
     <div class="tabla">
-      <table>
+      <table id="tConsulta">
         <thead><tr><th>Categoría</th><th>Código</th><th>Producto</th><th class="n">Cant.</th><th class="n">Costo</th><th class="n">Venta</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -147,6 +167,67 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
     </div>
   </div>
 </dialog>
+
+<!-- Venta (POS) -->
+<dialog id="dVenta" class="ancho">
+  <div class="titulo"><span>🛒 Factura POS — venta</span><button type="button" class="cerrar" id="xVenta" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <input id="busV" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
+      <input id="cantV" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad">
+      <button type="button" class="btn" id="scanV">📷 Escanear</button>
+    </div>
+    <div id="sugV" class="sug" hidden></div>
+    <div id="readerV"></div>
+    <div id="carro"></div>
+    <div class="totalV" id="totalV">$0</div>
+    <div class="pagos">
+      <label><input type="radio" name="pago" value="EFECTIVO" checked> Efectivo</label>
+      <label><input type="radio" name="pago" value="FIADO"> Fiado</label>
+    </div>
+    <div id="bEfectivo">
+      <label for="recibido" style="display:block;margin-top:9px;font-weight:600">Valor recibido</label>
+      <input id="recibido" type="number" min="0" step="any" placeholder="Si lo deja vacío, se toma el total exacto">
+      <div id="cambioV" class="aviso"></div>
+    </div>
+    <div id="bFiado" hidden>
+      <label for="clienteV" style="display:block;margin-top:9px;font-weight:600">Cliente</label>
+      <div class="barra"><select id="clienteV" style="flex:1 1 200px"></select><button type="button" class="btn" id="nuevoCliV">+ Nuevo cliente</button></div>
+    </div>
+    <div class="gran" id="resV" aria-live="polite">Escanee o busque un producto para empezar.</div>
+    <div class="acciones">
+      <button type="button" class="btn pri" id="vender">Realizar venta</button>
+      <button type="button" class="btn" id="resetV">Vaciar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Caja -->
+<dialog id="dCaja">
+  <div class="titulo"><span>💰 Caja</span><button type="button" class="cerrar" id="xCaja" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo" id="cajaCuerpo"></div>
+</dialog>
+
+<!-- Clientes -->
+<dialog id="dClientes" class="ancho">
+  <div class="titulo"><span>👥 Clientes y fiados</span><button type="button" class="cerrar" id="xClientes" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <button type="button" class="btn" id="nuevoCli2">+ Nuevo cliente</button>
+    <div id="tcli"></div>
+    <div id="movCli"></div>
+  </div>
+</dialog>
+
+<!-- Ventas y devoluciones -->
+<dialog id="dVentas" class="ancho">
+  <div class="titulo"><span>🧾 Ventas y devoluciones</span><button type="button" class="cerrar" id="xVentas" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra"><label for="diaV" style="font-weight:600">Día</label><input type="date" id="diaV" style="width:auto"></div>
+    <div id="listaVentas"></div>
+    <div id="detVenta"></div>
+  </div>
+</dialog>
+<input id="archivoJ" type="file" accept=".json,application/json" hidden>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -207,6 +288,7 @@ async function parar() {
   if (s) { try { await s.stop(); s.clear(); } catch (e) {} }
   $('scanA').textContent = '📷 Escanear código';
   $('scanC').textContent = '📷 Escanear con la cámara';
+  $('scanV').textContent = '📷 Escanear';
 }
 async function escanear(contenedor, btn, alLeer) {
   if (scanner) return parar();
@@ -441,6 +523,353 @@ $('archivo').onchange = async () => {
   }
   $('archivo').value = '';
 };
+
+/* ---------- Ventas ---------- */
+const KV = 'ventasMinimercado';
+let V = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1};
+try { const g = JSON.parse(localStorage.getItem(KV)); if (g) V = {...V, ...g}; } catch (e) {}
+function persistirV(n) {
+  try { localStorage.setItem(KV, JSON.stringify(n)); V = n; return true; }
+  catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
+}
+const hoy = () => new Date().toLocaleDateString('sv-SE');
+const horaDe = iso => new Date(iso).toLocaleTimeString('es-CO', {hour: '2-digit', minute: '2-digit'});
+const suma = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const nuevoId = p => p + Date.now() + Math.floor(Math.random() * 1000);
+const pesosS = n => (n < 0 ? '−' : '') + pesos(Math.abs(n));
+const saldoDe = id => suma(V.movs.filter(m => m.cliente === id), m => m.tipo === 'FIADO' ? m.valor : -m.valor);
+
+function btn(texto, accion, clase) { const b = boton(texto, accion); b.className = 'btn' + (clase ? ' ' + clase : ''); return b; }
+function kv(a, b, fuerte) {
+  const d = el('div', null, 'kv' + (fuerte ? ' fuerte' : ''));
+  d.append(el('span', a), el('span', b));
+  return d;
+}
+function tabla(cab, filas, nums = []) {
+  const t = document.createElement('table'); t.className = 'plana';
+  const tr = document.createElement('tr');
+  cab.forEach((c, i) => tr.append(el('th', c, nums.includes(i) ? 'n' : '')));
+  const th = document.createElement('thead'); th.append(tr);
+  const tb = document.createElement('tbody');
+  filas.forEach(f => {
+    const r = document.createElement('tr');
+    f.forEach((v, i) => {
+      const td = document.createElement('td');
+      if (nums.includes(i)) td.className = 'n';
+      td.append(v instanceof Node ? v : String(v));
+      r.append(td);
+    });
+    tb.append(r);
+  });
+  if (!filas.length) {
+    const r = document.createElement('tr'); const td = el('td', 'Sin registros.'); td.colSpan = cab.length; r.append(td); tb.append(r);
+  }
+  t.append(th, tb);
+  const w = el('div', null, 'tabla chica'); w.append(t); return w;
+}
+
+/* Carrito */
+let carrito = [];
+const totalCarrito = () => suma(carrito, l => Math.round(l.cant * l.precio));
+function cambio() {
+  const tot = totalCarrito(), rec = Number($('recibido').value);
+  $('cambioV').textContent = $('recibido').value.trim() === '' ? '' :
+    (rec >= tot ? `Cambio: ${pesos(rec - tot)}` : `Faltan ${pesos(tot - rec)}`);
+}
+function pintarCarrito() {
+  const filas = carrito.map((l, i) => {
+    const cant = el('span');
+    cant.append(
+      btn('−', () => { l.cant -= 1; if (l.cant <= 0) carrito.splice(i, 1); pintarCarrito(); }, 'peq'),
+      el('b', ' ' + l.cant + ' '),
+      btn('+', () => { l.cant += 1; pintarCarrito(); }, 'peq'));
+    const precio = btn(pesos(l.precio), () => {
+      const n = prompt('Nuevo precio de ' + l.nombre, l.precio);
+      if (n === null) return;
+      if (n.trim() === '' || !(Number(n) >= 0)) return alert('Precio no válido.');
+      l.precio = Number(n); pintarCarrito();
+    }, 'peq');
+    const quitar = btn('✕', () => { carrito.splice(i, 1); pintarCarrito(); }, 'peq pel');
+    return [l.codigo, l.nombre, cant, precio, pesos(Math.round(l.cant * l.precio)), quitar];
+  });
+  $('carro').replaceChildren(tabla(['Código', 'Producto', 'Cant.', 'Precio', 'Total', ''], filas, [4]));
+  $('totalV').textContent = pesos(totalCarrito());
+  cambio();
+}
+function agregar(codigo) {
+  const p = db[codigo];
+  if (!p) return false;
+  const q = Number($('cantV').value);
+  const cant = q > 0 ? q : 1;
+  const l = carrito.find(x => x.codigo === codigo);
+  if (l) l.cant += cant;
+  else carrito.push({codigo, nombre: nombre(p), cant, precio: Number(p.valor) || 0, costo: Number(p.compra) || 0});
+  $('cantV').value = 1;
+  $('resV').textContent = `Agregado: ${nombre(p)}`;
+  pintarCarrito();
+  return true;
+}
+function sugerir() {
+  const q = limpio($('busV').value);
+  if (q.length < 2) { $('sugV').hidden = true; return []; }
+  const hall = Object.values(db).filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
+  $('sugV').replaceChildren(...hall.map(p => boton(
+    `${nombre(p)} · ${pesos(p.valor)} · en inventario: ${Number(p.cantidad) || 0}`,
+    () => { agregar(p.codigo); $('busV').value = ''; $('sugV').hidden = true; $('busV').focus(); })));
+  $('sugV').hidden = !hall.length;
+  return hall;
+}
+$('busV').addEventListener('input', sugerir);
+$('busV').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = $('busV').value.trim();
+  if (!t) return;
+  let ok = false;
+  if (db[t]) ok = agregar(t);
+  else {
+    const h = sugerir();
+    if (h.length === 1) ok = agregar(h[0].codigo);
+    else if (h.length > 1) return;
+  }
+  if (!ok) { pitar(false); $('resV').textContent = `No existe el producto "${t}".`; return; }
+  pitar(true); $('busV').value = ''; $('sugV').hidden = true;
+});
+$('scanV').onclick = () => escanear('readerV', $('scanV'), txt => {
+  if (agregar(txt)) pitar(true); else { pitar(false); $('resV').textContent = `Código no registrado: ${txt}`; }
+});
+$('recibido').oninput = cambio;
+document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = () => {
+  const fiado = document.querySelector('input[name=pago]:checked').value === 'FIADO';
+  $('bEfectivo').hidden = fiado; $('bFiado').hidden = !fiado;
+});
+
+function llenarClientes(sel) {
+  const lista = Object.values(V.clientes).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  $('clienteV').replaceChildren(new Option('— Elija un cliente —', ''),
+    ...lista.map(c => new Option(`${c.nombre} (debe ${pesosS(saldoDe(c.id))})`, c.id)));
+  if (sel) $('clienteV').value = sel;
+}
+function crearCliente() {
+  const n = prompt('Nombre del cliente:');
+  if (!n || !n.trim()) return null;
+  const t = prompt('Teléfono (opcional):') || '';
+  const id = nuevoId('c');
+  if (!persistirV({...V, clientes: {...V.clientes, [id]: {id, nombre: mayus(n.trim()), telefono: t.trim()}}})) return null;
+  return id;
+}
+$('nuevoCliV').onclick = () => { const id = crearCliente(); if (id) llenarClientes(id); };
+
+$('mVenta').onclick = () => {
+  if (!V.caja.abierta) { alert('Primero abra la caja con el efectivo inicial.'); abrirCaja(); return; }
+  llenarClientes(); pintarCarrito(); $('dVenta').showModal(); $('busV').focus();
+};
+$('xVenta').onclick = () => $('dVenta').close();
+$('dVenta').addEventListener('close', parar);
+$('resetV').onclick = () => { if (carrito.length && !confirm('¿Vaciar la venta actual?')) return; carrito = []; pintarCarrito(); };
+
+$('vender').onclick = () => {
+  if (!V.caja.abierta) return alert('La caja está cerrada. Ábrala en el menú Caja.');
+  if (!carrito.length) return alert('No hay productos en la venta.');
+  const total = totalCarrito();
+  const pago = document.querySelector('input[name=pago]:checked').value;
+  let recibido = 0, vuelto = 0, cliente = null;
+  if (pago === 'EFECTIVO') {
+    recibido = $('recibido').value.trim() === '' ? total : Number($('recibido').value);
+    if (!(recibido >= total)) return alert('El valor recibido es menor al total.');
+    vuelto = recibido - total;
+  } else {
+    cliente = $('clienteV').value;
+    if (!cliente) return alert('Elija el cliente del fiado.');
+  }
+  const faltan = carrito.filter(l => l.cant > (Number(db[l.codigo]?.cantidad) || 0))
+    .map(l => `${l.nombre} (hay ${Number(db[l.codigo]?.cantidad) || 0})`);
+  if (faltan.length && !confirm('Inventario insuficiente en: ' + faltan.join(', ') + '. ¿Vender igual?')) return;
+  const ahora = new Date().toISOString();
+  const venta = {id: V.consec, fecha: ahora, dia: hoy(), caja: V.caja.abierta.id,
+    items: carrito.map(l => ({...l})), total, pago, recibido, cambio: vuelto, cliente};
+  const nV = {...V, ventas: [...V.ventas, venta], consec: V.consec + 1};
+  if (pago === 'FIADO') nV.movs = [...V.movs, {id: nuevoId('m'), fecha: ahora, dia: hoy(), cliente, tipo: 'FIADO', valor: total, venta: venta.id, caja: venta.caja}];
+  const nd = {...db};
+  carrito.forEach(l => { const p = nd[l.codigo]; if (p) nd[l.codigo] = {...p, cantidad: (Number(p.cantidad) || 0) - l.cant}; });
+  if (!persistirV(nV)) return;
+  if (!persistir(nd)) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
+  $('resV').textContent = `Venta N° ${venta.id} registrada ✔ Total ${pesos(total)}` + (pago === 'EFECTIVO' ? ` · Cambio ${pesos(vuelto)}` : ` · Fiado a ${V.clientes[cliente]?.nombre || ''}`);
+  carrito = []; $('recibido').value = '';
+  document.querySelector('input[name=pago][value=EFECTIVO]').checked = true;
+  $('bEfectivo').hidden = false; $('bFiado').hidden = true;
+  pintarCarrito(); llenarClientes(); pintar(); pitar(true);
+};
+
+/* Clientes */
+function pintarClientes() {
+  const lista = Object.values(V.clientes).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const filas = lista.map(c => {
+    const acc = el('span');
+    acc.append(btn('Movimientos', () => verMovs(c.id), 'peq'), ' ', btn('Abonar', () => abonar(c.id), 'peq'));
+    return [c.nombre, c.telefono, pesosS(saldoDe(c.id)), acc];
+  });
+  $('tcli').replaceChildren(tabla(['Cliente', 'Teléfono', 'Saldo', ''], filas, [2]));
+}
+function verMovs(id) {
+  const movs = V.movs.filter(m => m.cliente === id).slice(-15).reverse();
+  const filas = movs.map(m => [m.dia + ' ' + horaDe(m.fecha),
+    m.tipo === 'FIADO' ? 'Fiado (venta ' + m.venta + ')' : m.tipo === 'ABONO' ? 'Abono' : 'Devolución (venta ' + m.venta + ')',
+    pesos(m.valor)]);
+  $('movCli').replaceChildren(el('h4', 'Últimos movimientos de ' + V.clientes[id].nombre), tabla(['Fecha', 'Detalle', 'Valor'], filas, [2]));
+}
+function abonar(id) {
+  if (!V.caja.abierta) return alert('Abra la caja para recibir abonos.');
+  const s = saldoDe(id);
+  if (s <= 0) return alert('Este cliente no tiene saldo pendiente.');
+  const v = prompt(`Saldo pendiente: ${pesos(s)}\nValor del abono en efectivo:`);
+  if (v === null) return;
+  const n = Math.round(Number(v));
+  if (!(n > 0)) return alert('Valor no válido.');
+  if (n > s && !confirm('El abono es mayor al saldo. ¿Continuar?')) return;
+  const mov = {id: nuevoId('m'), fecha: new Date().toISOString(), dia: hoy(), cliente: id, tipo: 'ABONO', valor: n, caja: V.caja.abierta.id};
+  if (persistirV({...V, movs: [...V.movs, mov]})) { pintarClientes(); verMovs(id); }
+}
+$('mClientes').onclick = () => { pintarClientes(); $('movCli').replaceChildren(); $('dClientes').showModal(); };
+$('xClientes').onclick = () => $('dClientes').close();
+$('nuevoCli2').onclick = () => { if (crearCliente()) pintarClientes(); };
+
+/* Ventas y devoluciones */
+const devueltoDe = (ventaId, codigo) =>
+  suma(V.devs.filter(d => d.venta === ventaId), d => suma(d.items.filter(i => i.codigo === codigo), i => i.cant));
+function pintarVentas() {
+  const dia = $('diaV').value || hoy();
+  const vs = V.ventas.filter(v => v.dia === dia).reverse();
+  const filas = vs.map(v => [v.id, horaDe(v.fecha), pesos(v.total),
+    v.pago === 'FIADO' ? 'FIADO: ' + (V.clientes[v.cliente]?.nombre || '') : 'EFECTIVO',
+    btn('Ver / Devolver', () => detalleVenta(v.id), 'peq')]);
+  $('listaVentas').replaceChildren(tabla(['N°', 'Hora', 'Total', 'Pago', ''], filas, [2]),
+    el('div', `${vs.length} ventas · ${pesos(suma(vs, v => v.total))}`, 'pie'));
+  $('detVenta').replaceChildren();
+}
+function detalleVenta(id) {
+  const v = V.ventas.find(x => x.id === id);
+  const entradas = [];
+  const filas = v.items.map(l => {
+    const dev = devueltoDe(id, l.codigo), max = l.cant - dev;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = 0; inp.step = 'any'; inp.value = 0; inp.style.width = '80px'; inp.disabled = max <= 0;
+    entradas.push({l, inp, max});
+    return [l.nombre, l.cant, dev, inp];
+  });
+  $('detVenta').replaceChildren(el('h4', `Venta N° ${v.id} — ${pesos(v.total)} — ${v.pago}`),
+    tabla(['Producto', 'Vendido', 'Devuelto', 'Devolver ahora'], filas, [1, 2]),
+    btn('Devolver lo marcado', () => devolver(v, entradas), 'pri'));
+}
+function devolver(v, entradas) {
+  if (!V.caja.abierta) return alert('Abra la caja para registrar devoluciones.');
+  const items = [];
+  for (const {l, inp, max} of entradas) {
+    const c = Number(inp.value) || 0;
+    if (c < 0 || c > max) return alert(`Cantidad no válida para ${l.nombre} (máximo ${max}).`);
+    if (c > 0) items.push({codigo: l.codigo, nombre: l.nombre, cant: c, precio: l.precio, costo: l.costo});
+  }
+  if (!items.length) return alert('Escriba la cantidad a devolver.');
+  const valor = suma(items, i => Math.round(i.cant * i.precio));
+  if (!confirm(`Devolver ${pesos(valor)} ${v.pago === 'FIADO' ? '(se descuenta de lo que debe el cliente)' : 'en efectivo'}. ¿Continuar?`)) return;
+  const d = {id: nuevoId('d'), fecha: new Date().toISOString(), dia: hoy(), venta: v.id, caja: V.caja.abierta.id, items, valor, modo: v.pago};
+  const nV = {...V, devs: [...V.devs, d]};
+  if (v.pago === 'FIADO') nV.movs = [...V.movs, {id: nuevoId('m'), fecha: d.fecha, dia: d.dia, cliente: v.cliente, tipo: 'DEVOLUCION', valor, venta: v.id, caja: d.caja}];
+  const nd = {...db};
+  items.forEach(i => { if (nd[i.codigo]) nd[i.codigo] = {...nd[i.codigo], cantidad: (Number(nd[i.codigo].cantidad) || 0) + i.cant}; });
+  if (!persistirV(nV)) return;
+  persistir(nd); pintar(); detalleVenta(v.id);
+  $('msg').textContent = 'Devolución registrada ✔ ' + pesos(valor);
+}
+$('mVentas').onclick = () => { $('diaV').value = hoy(); pintarVentas(); $('dVentas').showModal(); };
+$('diaV').onchange = pintarVentas;
+$('xVentas').onclick = () => $('dVentas').close();
+
+/* Caja */
+function resumenCaja(c) {
+  const vs = V.ventas.filter(v => v.caja === c.id);
+  const ds = V.devs.filter(d => d.caja === c.id);
+  const ef = suma(vs.filter(v => v.pago === 'EFECTIVO'), v => v.total);
+  const fi = suma(vs.filter(v => v.pago === 'FIADO'), v => v.total);
+  const ab = suma(V.movs.filter(m => m.caja === c.id && m.tipo === 'ABONO'), m => m.valor);
+  const dvEf = suma(ds.filter(d => d.modo === 'EFECTIVO'), d => d.valor);
+  const dvFi = suma(ds.filter(d => d.modo === 'FIADO'), d => d.valor);
+  const gan = suma(vs, v => suma(v.items, i => i.cant * (i.precio - i.costo))) -
+              suma(ds, d => suma(d.items, i => i.cant * (i.precio - i.costo)));
+  const mapa = {};
+  vs.forEach(v => v.items.forEach(i => mapa[i.nombre] = (mapa[i.nombre] || 0) + i.cant));
+  ds.forEach(d => d.items.forEach(i => mapa[i.nombre] = (mapa[i.nombre] || 0) - i.cant));
+  const top = Object.entries(mapa).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return {nVentas: vs.length, ef, fi, ab, dvEf, dvFi, ganancia: Math.round(gan), top, esperado: c.base + ef + ab - dvEf};
+}
+function pintarCaja() {
+  const c = V.caja.abierta;
+  const n = [];
+  if (!c) {
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = 0; inp.step = 'any'; inp.placeholder = 'Efectivo con el que inicia (0 si no hay)';
+    n.push(el('p', 'La caja está cerrada.'), inp, el('div', null, 'acciones'));
+    n[2].append(btn('Abrir caja', () => {
+      const b = Number(inp.value);
+      if (inp.value.trim() === '' || !(b >= 0)) return alert('Escriba el efectivo inicial.');
+      if (persistirV({...V, caja: {...V.caja, abierta: {id: nuevoId('k'), abierta: new Date().toISOString(), base: Math.round(b)}}})) pintarCaja();
+    }, 'pri'));
+  } else {
+    const r = resumenCaja(c);
+    n.push(el('h4', 'Caja abierta desde ' + new Date(c.abierta).toLocaleString('es-CO')),
+      kv('Efectivo inicial', pesos(c.base)),
+      kv(`Ventas en efectivo (${r.nVentas} ventas en total)`, pesos(r.ef)),
+      kv('Ventas fiadas (no entran a la caja)', pesos(r.fi)),
+      kv('Abonos de clientes', pesos(r.ab)),
+      kv('Devoluciones en efectivo', '−' + pesos(r.dvEf)),
+      kv('Efectivo que debe haber', pesos(r.esperado), true),
+      kv('Ganancia estimada de la jornada', pesosS(r.ganancia)));
+    if (r.top.length) n.push(el('h4', 'Más vendidos'), ...r.top.map(t => kv(t[0], t[1])));
+    const cont = document.createElement('input');
+    cont.type = 'number'; cont.min = 0; cont.step = 'any'; cont.placeholder = 'Efectivo contado en la caja';
+    const lab = el('label', 'Para cerrar, cuente el efectivo:'); lab.style.cssText = 'display:block;margin-top:12px;font-weight:600';
+    const acc = el('div', null, 'acciones');
+    acc.append(btn('Cerrar caja', () => {
+      if (cont.value.trim() === '') return alert('Escriba el efectivo contado.');
+      const contado = Math.round(Number(cont.value));
+      if (!(contado >= 0)) return alert('Valor no válido.');
+      const dif = contado - r.esperado;
+      if (!confirm(`Debe haber ${pesos(r.esperado)}, contado ${pesos(contado)}. Diferencia: ${pesosS(dif)}. ¿Cerrar la caja?`)) return;
+      const cierre = {id: c.id, abierta: c.abierta, cerrada: new Date().toISOString(), base: c.base, ...r, contado, diferencia: dif};
+      if (persistirV({...V, caja: {abierta: null, cierres: [...V.caja.cierres, cierre]}})) pintarCaja();
+    }, 'pri'));
+    n.push(lab, cont, acc);
+  }
+  const hist = V.caja.cierres.slice(-10).reverse().map(k => [new Date(k.cerrada).toLocaleDateString('es-CO'), k.nVentas, pesos(k.esperado), pesos(k.contado), pesosS(k.diferencia)]);
+  n.push(el('h4', 'Cierres anteriores'), tabla(['Fecha', 'Ventas', 'Esperado', 'Contado', 'Diferencia'], hist, [1, 2, 3, 4]));
+  $('cajaCuerpo').replaceChildren(...n);
+}
+function abrirCaja() { pintarCaja(); if (!$('dCaja').open) $('dCaja').showModal(); }
+$('mCaja').onclick = abrirCaja;
+$('xCaja').onclick = () => $('dCaja').close();
+
+/* Copia completa (productos + ventas) */
+$('expFull').onclick = () => {
+  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+  a.download = `copia-completa-${hoy()}.json`; a.click();
+};
+$('impFull').onclick = () => $('archivoJ').click();
+$('archivoJ').onchange = async () => {
+  const f = $('archivoJ').files[0];
+  $('archivoJ').value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || d.tipo !== 'inventario-completo' || typeof d.productos !== 'object' || !d.productos || typeof d.ventas !== 'object' || !d.ventas) throw new Error('formato');
+    const vv = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1, ...d.ventas};
+    if (!Array.isArray(vv.ventas) || !Array.isArray(vv.movs) || !Array.isArray(vv.devs)) throw new Error('formato');
+    if (!confirm(`Esto REEMPLAZA todos los productos y ventas actuales por los de la copia (${Object.keys(d.productos).length} productos, ${vv.ventas.length} ventas). ¿Continuar?`)) return;
+    if (persistir(d.productos) && persistirV(vv)) { pintar(); alert('Copia completa importada ✔'); }
+  } catch (e) { alert('No se pudo leer la copia completa.'); }
+};
+
 
 pintar();
 </script>
