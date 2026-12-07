@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inventario de productos</title>
+<title>Ventas e inventario</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 54px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 54px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 dialog.ancho{width:min(900px,calc(100vw - 20px))}
 input[type=radio]{width:auto}
 .pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
@@ -83,20 +83,14 @@ dialog{position:fixed;top:48px;bottom:auto;max-height:calc(100vh - 60px);z-index
 dialog#dArt{z-index:7}
 .dd:last-child .ddc{left:auto;right:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c5a32;color:#fff;padding:10px 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:20;max-width:90vw}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.marca-agua b{word-break:break-word;padding:0 8px}
 </style>
 </head>
 <body>
-<div class="marca-agua" aria-hidden="true"><b>INVENTARIO</b><span>de productos</span></div>
+<div class="marca-agua" aria-hidden="true"><b id="wmNombre">MINIMERCADO</b><span>ventas e inventario</span></div>
 
 <nav class="menubar">
-  <div class="dd">
-    <button type="button" class="mb">📦 Inventario ▾</button>
-    <div class="ddc" hidden>
-      <button type="button" id="mConsulta">Consulta de inventario</button>
-      <button type="button" id="mNuevo">Nuevo artículo</button>
-      <button type="button" id="mConteo">Toma de inventario</button>
-    </div>
-  </div>
   <div class="dd">
     <button type="button" class="mb">🛒 Ventas ▾</button>
     <div class="ddc" hidden>
@@ -107,11 +101,22 @@ dialog#dArt{z-index:7}
     </div>
   </div>
   <div class="dd">
-    <button type="button" class="mb" id="mArchivo">💾 Copia de seguridad ▾</button>
+    <button type="button" class="mb">📦 Inventario ▾</button>
+    <div class="ddc" hidden>
+      <button type="button" id="mConsulta">Consulta de inventario</button>
+      <button type="button" id="mNuevo">Nuevo artículo</button>
+      <button type="button" id="mSurtido">Ingresar surtido (factura de proveedor)</button>
+      <button type="button" id="mHistS">Historial de surtidos</button>
+      <button type="button" id="mConteo">Toma de inventario</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button type="button" class="mb" id="mArchivo">⚙ Más ▾</button>
     <div class="ddc" id="ddc" hidden>
+      <button type="button" id="mNombre">Nombre del negocio</button>
       <button type="button" id="export">Guardar productos (CSV para Excel)</button>
       <button type="button" id="import">Importar copia de productos</button>
-      <button type="button" id="expFull">Guardar copia COMPLETA (productos y ventas)</button>
+      <button type="button" id="expFull">Guardar copia COMPLETA (productos, ventas y surtidos)</button>
       <button type="button" id="impFull">Importar copia COMPLETA</button>
     </div>
   </div>
@@ -249,6 +254,44 @@ dialog#dArt{z-index:7}
 </dialog>
 <input id="archivoJ" type="file" accept=".json,application/json" hidden>
 
+<!-- Ingreso de surtido (factura de proveedor) -->
+<dialog id="dSurtido" class="ancho">
+  <div class="titulo"><span>📥 Ingreso de surtido (factura de proveedor)</span><button type="button" class="cerrar" id="xSurtido" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="tres">
+      <div><label for="provS">Proveedor</label><input id="provS" list="provList" autocomplete="off" placeholder="Ej: Postobón"></div>
+      <div><label for="facS">N° de factura</label><input id="facS" autocomplete="off" placeholder="Opcional"></div>
+      <div><label for="fechaS">Fecha de la factura</label><input id="fechaS" type="date"></div>
+    </div>
+    <datalist id="provList"></datalist>
+    <div class="barra" style="margin-top:12px">
+      <input id="busS" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
+      <input id="cantS" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad">
+      <button type="button" class="btn" id="scanS">📷 Escanear</button>
+    </div>
+    <div id="sugS" class="sug" hidden></div>
+    <div id="readerS"></div>
+    <div id="lineasS"></div>
+    <label for="totFactS">Total según la factura (opcional, para comparar)</label>
+    <input id="totFactS" type="number" min="0" step="any">
+    <div class="gran" id="totS" aria-live="polite"></div>
+    <div id="difS" class="aviso"></div>
+    <div class="acciones">
+      <button type="button" class="btn pri" id="guardarS">Guardar surtido</button>
+      <button type="button" class="btn" id="vaciarS">Vaciar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Historial de surtidos -->
+<dialog id="dHistS" class="ancho">
+  <div class="titulo"><span>🗂 Historial de surtidos</span><button type="button" class="cerrar" id="xHistS" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div id="listaHistS"></div>
+    <div id="detHistS"></div>
+  </div>
+</dialog>
+
 <script>
 const $ = id => document.getElementById(id);
 const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor'];
@@ -309,6 +352,7 @@ async function parar() {
   $('scanA').textContent = '📷 Escanear código';
   $('scanC').textContent = '📷 Escanear con la cámara';
   $('scanV').textContent = '📷 Escanear';
+  $('scanS').textContent = '📷 Escanear';
 }
 async function escanear(contenedor, btn, alLeer) {
   if (scanner) return parar();
@@ -371,6 +415,7 @@ $('compra').oninput = $('valor').oninput = verGanancia;
 
 function llenar(codigo, p) {
   $('form').reset();
+  $('cantidad').readOnly = false;
   $('codigo').value = codigo || '';
   if (p) CAMPOS.slice(1).forEach(c => $(c).value = p[c] ?? '');
   editando = p ? codigo : null;
@@ -383,12 +428,14 @@ function llenar(codigo, p) {
 function abrirArticulo(codigo, codigoNuevo) {
   parar();
   llenar(codigo || codigoNuevo || '', codigo ? db[codigo] : null);
+  if (!codigo && codigoNuevo && pendienteSurtido === codigoNuevo) { $('cantidad').value = 0; $('cantidad').readOnly = true; }
   if (!$('dArt').open) $('dArt').show();
   if (!codigo && codigoNuevo) $('tipo').focus(); else if (!codigo) $('codigo').focus();
 }
 $('mNuevo').onclick = () => abrirArticulo();
 $('cancelar').onclick = $('xArt').onclick = () => $('dArt').close();
 $('dArt').addEventListener('close', parar);
+$('dArt').addEventListener('close', () => { pendienteSurtido = null; $('cantidad').readOnly = false; });
 $('scanA').onclick = () => escanear('readerA', $('scanA'), async txt => {
   await parar();
   if (db[txt]) llenar(txt, db[txt]); else { $('codigo').value = txt; $('tipo').focus(); }
@@ -411,8 +458,10 @@ $('form').onsubmit = e => {
   if (previo && editando !== p.codigo &&
       !confirm(`Este código ya existe: ${nombre(previo)}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
   if (persistir({...db, [p.codigo]: p})) {
+    const venia = pendienteSurtido === p.codigo; pendienteSurtido = null;
     $('dArt').close(); pintar();
     $('msg').textContent = 'Guardado ✔ ' + nombre(p);
+    if (venia) agregarSurtido(p.codigo);
   }
 };
 $('borrar').onclick = () => {
@@ -922,7 +971,7 @@ $('xCaja').onclick = () => $('dCaja').close();
 
 /* Copia completa (productos + ventas) */
 $('expFull').onclick = () => {
-  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V};
+  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V, surtidos: Surt};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
   a.download = `copia-completa-${hoy()}.json`; a.click();
@@ -938,10 +987,198 @@ $('archivoJ').onchange = async () => {
     const vv = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1, ...d.ventas};
     if (!Array.isArray(vv.ventas) || !Array.isArray(vv.movs) || !Array.isArray(vv.devs)) throw new Error('formato');
     if (!confirm(`Esto REEMPLAZA todos los productos y ventas actuales por los de la copia (${Object.keys(d.productos).length} productos, ${vv.ventas.length} ventas). ¿Continuar?`)) return;
-    if (persistir(d.productos) && persistirV(vv)) { pintar(); alert('Copia completa importada ✔'); }
+    if (persistir(d.productos) && persistirV(vv) && persistirS(Array.isArray(d.surtidos) ? d.surtidos : [])) { pintar(); alert('Copia completa importada ✔'); }
   } catch (e) { alert('No se pudo leer la copia completa.'); }
 };
 
+
+/* ---------- Surtidos (facturas de proveedor) ---------- */
+const KS = 'surtidosMinimercado', KB = 'surtidoBorrador';
+let Surt = [];
+try { const g = JSON.parse(localStorage.getItem(KS)); if (Array.isArray(g)) Surt = g; } catch (e) {}
+function persistirS(n) {
+  try { localStorage.setItem(KS, JSON.stringify(n)); Surt = n; return true; }
+  catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
+}
+const borradorVacio = () => ({proveedor: '', factura: '', fecha: hoy(), total: '', lineas: []});
+let B = borradorVacio();
+try { const g = JSON.parse(localStorage.getItem(KB)); if (g && Array.isArray(g.lineas)) B = {...B, ...g}; } catch (e) {}
+function guardarBorrador() { try { localStorage.setItem(KB, JSON.stringify(B)); } catch (e) {} }
+let pendienteSurtido = null;
+const redondear50 = n => Math.round(n / 50) * 50;
+const utilidadDe = l => l.costo > 0 ? Math.round((l.precio - l.costo) / l.costo * 100) : 0;
+
+function numInput(valor, alCambiar, ancho) {
+  const i = document.createElement('input');
+  i.type = 'number'; i.min = 0; i.step = 'any'; i.value = valor; i.style.width = ancho || '90px';
+  i.oninput = () => alCambiar(Number(i.value) || 0);
+  return i;
+}
+function totalSurtido() { return suma(B.lineas, l => Math.round(l.cant * l.costo)); }
+function resumenSurtido() {
+  const tot = totalSurtido();
+  $('totS').textContent = `${B.lineas.length} productos · ${suma(B.lineas, l => l.cant)} unidades · Total de la compra: ${pesos(tot)}`;
+  const f = B.total === '' ? null : Math.round(Number(B.total));
+  $('difS').textContent = f === null ? '' : (f === tot ? 'Coincide con el total de la factura ✔' : `Diferencia con la factura: ${pesosS(f - tot)}`);
+  $('difS').style.color = (f === null || f === tot) ? '#1c5a32' : '#a11d1d';
+}
+function pintarSurtido() {
+  const t = document.createElement('table'); t.className = 'plana'; t.style.minWidth = '700px';
+  const cab = document.createElement('tr');
+  ['Producto', 'Cant.', 'Costo unit.', 'Utilidad %', 'Precio venta', 'Subtotal', ''].forEach((c, i) => cab.append(el('th', c, i === 5 ? 'n' : '')));
+  const th = document.createElement('thead'); th.append(cab);
+  const tb = document.createElement('tbody');
+  const celda = n => { const td = document.createElement('td'); td.append(n); return td; };
+  B.lineas.forEach((l, i) => {
+    const tr = document.createElement('tr');
+    const sub = el('td', null, 'n');
+    let util, precio;
+    const refrescar = () => {
+      sub.textContent = pesos(Math.round(l.cant * l.costo));
+      tr.style.color = l.precio < l.costo ? '#a11d1d' : '';
+      resumenSurtido(); guardarBorrador();
+    };
+    const cant = numInput(l.cant, v => { l.cant = v; refrescar(); }, '70px');
+    const costo = numInput(l.costo, v => { l.costo = v; util.value = utilidadDe(l); refrescar(); });
+    util = numInput(utilidadDe(l), v => { l.precio = redondear50(l.costo * (1 + v / 100)); precio.value = l.precio; refrescar(); }, '70px');
+    precio = numInput(l.precio, v => { l.precio = v; util.value = utilidadDe(l); refrescar(); });
+    const quitar = btn('✕', () => { B.lineas.splice(i, 1); guardarBorrador(); pintarSurtido(); }, 'peq pel');
+    sub.textContent = pesos(Math.round(l.cant * l.costo));
+    tr.style.color = l.precio < l.costo ? '#a11d1d' : '';
+    tr.append(celda(l.nombre), celda(cant), celda(costo), celda(util), celda(precio), sub, celda(quitar));
+    tb.append(tr);
+  });
+  if (!B.lineas.length) {
+    const tr = document.createElement('tr'); const td = el('td', 'Escanee o busque los productos del surtido.'); td.colSpan = 7; tr.append(td); tb.append(tr);
+  }
+  t.append(th, tb);
+  const w = el('div', null, 'tabla chica'); w.append(t);
+  $('lineasS').replaceChildren(w);
+  resumenSurtido();
+}
+function agregarSurtido(codigo) {
+  const p = db[codigo];
+  if (!p) return false;
+  const q = Number($('cantS').value);
+  const cant = q > 0 ? q : 1;
+  const l = B.lineas.find(x => x.codigo === codigo);
+  if (l) l.cant += cant;
+  else B.lineas.push({codigo, nombre: nombre(p), cant, costo: Number(p.compra) || 0, precio: Number(p.valor) || 0});
+  $('cantS').value = 1;
+  guardarBorrador(); pintarSurtido();
+  return true;
+}
+function nuevoDesdeSurtido(codigo) { pendienteSurtido = codigo; abrirArticulo(null, codigo); }
+function sugerirS() {
+  const q = limpio($('busS').value);
+  if (q.length < 2) { $('sugS').hidden = true; return []; }
+  const hall = Object.values(db).filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
+  $('sugS').replaceChildren(...hall.map(p => boton(
+    `${nombre(p)} · compra ${pesos(p.compra)} · venta ${pesos(p.valor)}`,
+    () => { agregarSurtido(p.codigo); $('busS').value = ''; $('sugS').hidden = true; $('busS').focus(); })));
+  $('sugS').hidden = !hall.length;
+  return hall;
+}
+$('busS').addEventListener('input', sugerirS);
+$('busS').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = $('busS').value.trim();
+  if (!t) return;
+  let ok = false;
+  if (db[t]) ok = agregarSurtido(t);
+  else {
+    const h = sugerirS();
+    if (h.length === 1) ok = agregarSurtido(h[0].codigo);
+    else if (h.length > 1) return;
+    else {
+      $('busS').value = ''; $('sugS').hidden = true;
+      if (confirm(`No existe "${t}". ¿Crearlo como producto nuevo?`)) nuevoDesdeSurtido(t);
+      return;
+    }
+  }
+  if (ok) { pitar(true); $('busS').value = ''; $('sugS').hidden = true; }
+});
+$('scanS').onclick = () => escanear('readerS', $('scanS'), async txt => {
+  if (db[txt]) { agregarSurtido(txt); pitar(true); }
+  else { pitar(false); await parar(); nuevoDesdeSurtido(txt); }
+});
+$('provS').oninput = () => { B.proveedor = $('provS').value; guardarBorrador(); };
+$('facS').oninput = () => { B.factura = $('facS').value; guardarBorrador(); };
+$('fechaS').oninput = () => { B.fecha = $('fechaS').value; guardarBorrador(); };
+$('totFactS').oninput = () => { B.total = $('totFactS').value; resumenSurtido(); guardarBorrador(); };
+
+function abrirSurtido() {
+  $('provS').value = B.proveedor; $('facS').value = B.factura; $('fechaS').value = B.fecha || hoy(); $('totFactS').value = B.total;
+  $('provList').replaceChildren(...[...new Set(Surt.map(s => s.proveedor))].map(p => new Option(p)));
+  pintarSurtido();
+  $('dSurtido').show(); $('busS').focus();
+}
+$('mSurtido').onclick = abrirSurtido;
+$('xSurtido').onclick = () => $('dSurtido').close();
+$('dSurtido').addEventListener('close', parar);
+$('vaciarS').onclick = () => {
+  if ((B.lineas.length || B.proveedor || B.factura) && !confirm('¿Vaciar este surtido? Se pierde lo escrito.')) return;
+  B = borradorVacio(); guardarBorrador(); abrirSurtido();
+};
+
+$('guardarS').onclick = () => {
+  const proveedor = mayus($('provS').value.trim());
+  if (!proveedor) return alert('Escriba el proveedor.');
+  if (!B.lineas.length) return alert('Agregue los productos del surtido.');
+  if (B.lineas.some(l => !(l.cant > 0) || !(l.costo >= 0) || !(l.precio >= 0))) return alert('Revise que todas las cantidades sean mayores a 0 y que los precios sean válidos.');
+  const bajos = B.lineas.filter(l => l.precio < l.costo);
+  if (bajos.length && !confirm('Estos productos quedarían con precio de venta menor al costo: ' + bajos.map(l => l.nombre).join(', ') + '. ¿Continuar?')) return;
+  const total = totalSurtido();
+  if (B.total !== '' && Math.round(Number(B.total)) !== total &&
+      !confirm(`El total calculado (${pesos(total)}) no coincide con el de la factura (${pesos(Math.round(Number(B.total)))}). ¿Guardar igual?`)) return;
+  const nd = {...db}, items = [];
+  for (const l of B.lineas) {
+    const p = nd[l.codigo];
+    if (!p) return alert(`El producto ${l.nombre} ya no existe. Quítelo del surtido.`);
+    items.push({codigo: l.codigo, nombre: l.nombre, cant: l.cant, costo: l.costo, precio: l.precio,
+      costoAnt: Number(p.compra) || 0, precioAnt: Number(p.valor) || 0, cantAnt: Number(p.cantidad) || 0});
+    nd[l.codigo] = {...p, cantidad: (Number(p.cantidad) || 0) + l.cant, compra: l.costo, valor: l.precio};
+  }
+  const reg = {id: nuevoId('s'), fecha: new Date().toISOString(), dia: hoy(), diaFactura: B.fecha || hoy(),
+    proveedor, factura: B.factura.trim(), items, total};
+  if (!persistirS([...Surt, reg])) return;
+  if (!persistir(nd)) alert('El surtido se guardó, pero no se pudo actualizar el inventario. Revise las cantidades.');
+  B = borradorVacio(); guardarBorrador();
+  $('dSurtido').close(); pintar();
+  $('msg').textContent = `Surtido de ${proveedor} guardado ✔ ${items.length} productos, ${pesos(total)}`;
+};
+
+function pintarHistS() {
+  const filas = Surt.slice(-50).reverse().map(s => [s.diaFactura || s.dia, s.proveedor, s.factura || '—',
+    suma(s.items, i => i.cant), pesos(s.total), btn('Ver', () => verSurtido(s.id), 'peq')]);
+  $('listaHistS').replaceChildren(tabla(['Fecha', 'Proveedor', 'Factura', 'Unidades', 'Total', ''], filas, [3, 4]));
+  $('detHistS').replaceChildren();
+}
+function verSurtido(id) {
+  const s = Surt.find(x => x.id === id);
+  const filas = s.items.map(i => [i.nombre, i.cant, `${pesos(i.costoAnt)} → ${pesos(i.costo)}`, `${pesos(i.precioAnt)} → ${pesos(i.precio)}`]);
+  $('detHistS').replaceChildren(el('h4', `${s.proveedor} · factura ${s.factura || 's/n'} · ${pesos(s.total)}`),
+    tabla(['Producto', 'Cant.', 'Costo', 'Precio de venta'], filas, [1]));
+}
+$('mHistS').onclick = () => { pintarHistS(); $('dHistS').show(); };
+$('xHistS').onclick = () => $('dHistS').close();
+
+/* Nombre del negocio (fondo) */
+const KN = 'nombreNegocio';
+function aplicarNombre() {
+  let n = 'MINIMERCADO';
+  try { n = localStorage.getItem(KN) || n; } catch (e) {}
+  $('wmNombre').textContent = n;
+}
+$('mNombre').onclick = () => {
+  const n = prompt('Nombre del negocio (aparece en el fondo de la pantalla):', $('wmNombre').textContent);
+  if (n === null) return;
+  const v = mayus(n.trim());
+  try { if (v) localStorage.setItem(KN, v); else localStorage.removeItem(KN); } catch (e) {}
+  aplicarNombre();
+};
+aplicarNombre();
 
 /* ---------- Menús: una ventana a la vez ---------- */
 const cerrarMenus = () => document.querySelectorAll('.ddc').forEach(x => x.hidden = true);
@@ -955,7 +1192,7 @@ function cerrarTodo() {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   $('winConsulta').hidden = true;
 }
-['mConsulta','mNuevo','mConteo','mVenta','mVentas','mClientes','mCaja']
+['mConsulta','mNuevo','mConteo','mVenta','mVentas','mClientes','mCaja','mSurtido','mHistS']
   .forEach(id => $(id).addEventListener('click', cerrarTodo, true));
 $('mConsulta').onclick = () => { $('winConsulta').hidden = false; pintar(); $('buscar').focus(); };
 $('xConsulta').onclick = () => { $('winConsulta').hidden = true; };
