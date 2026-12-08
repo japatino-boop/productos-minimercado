@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background-size:cover;
 
 button,input,select{font:inherit}
 button{cursor:pointer}
-.menubar{display:flex;flex-wrap:wrap;gap:2px;padding:3px 6px;background:#f2f2f2;border-bottom:1px solid #c4c4c4;position:sticky;top:0;z-index:5}
+.menubar{display:flex;flex-wrap:wrap;gap:2px;padding:3px 6px;background:#f2f2f2;border-bottom:1px solid #c4c4c4;position:sticky;top:0;z-index:100000}
 .menubar>button,.dd>button{background:none;border:1px solid transparent;border-radius:3px;padding:6px 12px;color:#1d2330}
 .menubar>button:hover,.dd>button:hover{background:#dbe8f8;border-color:#a8c3e6}
 .dd{position:relative}
@@ -61,7 +61,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 54px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 100px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 dialog.ancho{width:min(900px,calc(100vw - 20px))}
 input[type=radio]{width:auto}
 .pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
@@ -79,12 +79,40 @@ h4{margin:12px 0 6px}
 .esperas{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .tab{background:#e6ebf2;border:1px solid #8b9bb2;border-radius:4px;padding:6px 10px;color:#1d2330}
 .tab.act{background:#fff;font-weight:700;border-color:#2f7fd6;box-shadow:0 0 0 1px #2f7fd6}
-dialog{position:fixed;top:48px;bottom:auto;max-height:calc(100vh - 60px);z-index:4}
-dialog#dArt{z-index:7}
+dialog{position:fixed;top:48px;bottom:auto;max-height:calc(100vh - 110px)}
 .dd:last-child .ddc{left:auto;right:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c5a32;color:#fff;padding:10px 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:20;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:#1c5a32;color:#fff;padding:10px 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:200000;max-width:90vw}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .marca-agua b{word-break:break-word;padding:0 8px}
+.pos{display:grid;gap:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;
+  grid-template-areas:"cliente estado" "factura total" "cargar pago" "tabla tabla"}
+.a-cliente{grid-area:cliente}.a-estado{grid-area:estado}.a-factura{grid-area:factura}.a-total{grid-area:total}
+.a-cargar{grid-area:cargar}.a-pago{grid-area:pago}.a-tabla{grid-area:tabla}
+.panel{border:1px solid #b9c5d6;border-radius:4px;padding:8px 10px;background:#f7f9fc}
+.panel h5{margin:0 0 6px;font-size:11px;color:#4a5870;text-transform:uppercase;letter-spacing:.06em}
+.gris{color:#5a667a;font-size:13px}
+.tool{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tool .btn{padding:6px 10px}
+.totalG{background:#c9eee6;border:1px solid #7fc8b9;border-radius:4px;padding:6px 14px;text-align:right}
+.totalG span{display:block;font-size:13px;font-weight:700;color:#2c5f55;text-align:left}
+.totalG b{font-size:44px;line-height:1.1;color:#14423a}
+.prodsel{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#b9c7de;border:1px solid #8ea0c0;border-radius:3px;padding:8px 10px;margin-top:8px;font-weight:700}
+.prodsel b{background:#fff;border-radius:3px;padding:2px 8px;white-space:nowrap}
+.btn.grande{width:100%;margin-top:8px;padding:12px;font-size:16px}
+.a-pago .gran{min-height:48px;font-size:14px}
+tr.sel,tr.sel:hover{background:#2f7fd6 !important;color:#fff !important}
+tr.sel td{border-color:#2f7fd6}
+@media(max-width:800px){.pos{grid-template-columns:1fr;
+  grid-template-areas:"total" "cargar" "tabla" "pago" "estado" "cliente" "factura"}.totalG b{font-size:34px}}
+.titulo{cursor:move;touch-action:none;user-select:none}
+.titulo button{cursor:pointer}
+dialog.consulta{width:min(1100px,calc(100vw - 20px))}
+.ficha{margin-top:10px;background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px}
+.ficha h4{margin:0 0 6px;font-size:17px}
+.ficha.no{background:#fdeaea;border-color:#e3a5a5}
+.tareas{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:4px 6px;background:#f2f2f2;border-top:1px solid #c4c4c4;z-index:100000;overflow-x:auto}
+.tarea{background:linear-gradient(#fdfdfd,#e6ebf2);border:1px solid #8b9bb2;border-radius:3px;padding:5px 10px;white-space:nowrap;color:#1d2330}
+.tarea.act{background:#cfe3fb;border-color:#2f7fd6;font-weight:700}
 </style>
 </head>
 <body>
@@ -123,14 +151,18 @@ dialog#dArt{z-index:7}
   <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
 </nav>
 <div id="toast" class="toast" hidden></div>
+<div id="tareas" class="tareas" hidden></div>
 
-<section class="win" id="winConsulta" hidden>
+<dialog id="winConsulta" class="ancho consulta">
   <div class="titulo">🔎 Consulta de inventario<button type="button" class="cerrar" id="xConsulta" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
     <div class="barra">
-      <input id="buscar" type="search" placeholder="Buscar por código, tipo, nombre o peso" autocomplete="off">
+      <input id="buscar" type="search" placeholder="Escanee o escriba: código, tipo, nombre o peso" autocomplete="off">
+      <button type="button" class="btn" id="scanQ">📷 Escanear</button>
       <button type="button" class="btn" id="mTodos">Listar todos</button>
     </div>
+    <div id="readerQ"></div>
+    <div id="fichaQ" class="ficha" hidden></div>
     <div class="tabla">
       <table id="tConsulta">
         <thead><tr><th>Categoría</th><th>Código</th><th>Producto</th><th class="n">Cant.</th><th class="n">Costo</th><th class="n">Venta</th></tr></thead>
@@ -140,7 +172,7 @@ dialog#dArt{z-index:7}
     <div class="pie" id="pie"></div>
     <div class="aviso" id="msg" role="status"></div>
   </div>
-</section>
+</dialog>
 
 <!-- Artículo -->
 <dialog id="dArt">
@@ -194,35 +226,61 @@ dialog#dArt{z-index:7}
 
 <!-- Venta (POS) -->
 <dialog id="dVenta" class="ancho">
-  <div class="titulo"><span>🛒 Factura POS — venta</span><button type="button" class="cerrar" id="xVenta" aria-label="Cerrar">✕</button></div>
+  <div class="titulo"><span>🛒 Factura POS</span><button type="button" class="cerrar" id="xVenta" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
     <div id="esperas" class="esperas"></div>
-    <div class="barra">
-      <input id="busV" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
-      <input id="cantV" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad">
-      <button type="button" class="btn" id="scanV">📷 Escanear</button>
+    <div class="tool">
+      <button type="button" class="btn pri" id="vender">✔ Realizar venta</button>
+      <button type="button" class="btn" id="modCant">Mod cantidad</button>
+      <button type="button" class="btn" id="modPrecio">Mod precio</button>
+      <button type="button" class="btn" id="elimLinea">Eliminar</button>
+      <button type="button" class="btn" id="mDevol">Devolución</button>
+      <button type="button" class="btn pel" id="resetV">Reset</button>
+      <button type="button" class="btn" id="salirV">Salir</button>
     </div>
-    <div id="sugV" class="sug" hidden></div>
-    <div id="readerV"></div>
-    <div id="carro"></div>
-    <div class="totalV" id="totalV">$0</div>
-    <div class="pagos">
-      <label><input type="radio" name="pago" value="EFECTIVO" checked> Efectivo</label>
-      <label><input type="radio" name="pago" value="FIADO"> Fiado</label>
-    </div>
-    <div id="bEfectivo">
-      <label for="recibido" style="display:block;margin-top:9px;font-weight:600">Valor recibido</label>
-      <input id="recibido" type="number" min="0" step="any" placeholder="Si lo deja vacío, se toma el total exacto">
-      <div id="cambioV" class="aviso"></div>
-    </div>
-    <div id="bFiado" hidden>
-      <label for="clienteV" style="display:block;margin-top:9px;font-weight:600">Cliente</label>
-      <div class="barra"><select id="clienteV" style="flex:1 1 200px"></select><button type="button" class="btn" id="nuevoCliV">+ Nuevo cliente</button></div>
-    </div>
-    <div class="gran" id="resV" aria-live="polite">Escanee o busque un producto para empezar.</div>
-    <div class="acciones">
-      <button type="button" class="btn pri" id="vender">Realizar venta</button>
-      <button type="button" class="btn" id="resetV">Cancelar esta venta</button>
+    <div class="pos">
+      <div class="panel a-cliente">
+        <h5>Datos de cliente</h5>
+        <div id="bClienteG"><b>CLIENTE GENERAL</b> <span class="gris">· venta de contado</span></div>
+        <div id="bFiado" hidden>
+          <div class="barra"><select id="clienteV" style="flex:1 1 200px" aria-label="Cliente"></select><button type="button" class="btn" id="nuevoCliV">+ Nuevo cliente</button></div>
+        </div>
+      </div>
+      <div class="panel a-factura">
+        <h5>Datos de factura</h5>
+        <div class="pagos">
+          <label><input type="radio" name="pago" value="EFECTIVO" checked> Contado (efectivo)</label>
+          <label><input type="radio" name="pago" value="FIADO"> Fiado</label>
+          <span class="gris">Fecha: <b id="fechaV"></b></span>
+        </div>
+        <input id="notaV" placeholder="Nota (opcional)" autocomplete="off" style="margin-top:8px">
+      </div>
+      <div class="panel a-cargar">
+        <h5>Cargar producto</h5>
+        <div class="barra">
+          <input id="busV" placeholder="Artículo: código de barras o nombre" autocomplete="off" style="flex:1 1 220px">
+          <input id="cantV" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad" title="Cantidad">
+          <button type="button" class="btn" id="scanV">📷 Escanear</button>
+        </div>
+        <div id="sugV" class="sug" hidden></div>
+        <div id="readerV"></div>
+        <div class="prodsel"><span id="ultimoV"></span><b id="vuV"></b></div>
+      </div>
+      <div class="panel a-estado"><h5>Estado</h5><b id="estadoV">Factura a contado</b></div>
+      <div class="totalG a-total"><span>TOTAL:</span><b id="totalV">$0</b></div>
+      <div class="a-pago">
+        <div id="bEfectivo">
+          <label for="recibido" style="display:block;font-weight:600">Valor recibido</label>
+          <input id="recibido" type="number" min="0" step="any" placeholder="Vacío = total exacto">
+          <div id="cambioV" class="aviso"></div>
+        </div>
+        <button type="button" class="btn pri grande" id="venderG">Realizar venta</button>
+        <div class="gran" id="resV" aria-live="polite">Escanee o busque un producto para empezar.</div>
+      </div>
+      <div class="a-tabla">
+        <div id="carro"></div>
+        <div class="pie" id="subV"></div>
+      </div>
     </div>
   </div>
 </dialog>
@@ -341,22 +399,54 @@ function pintar() {
   const venta = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.valor) || 0), 0);
   $('pie').textContent = `${todos.length} productos${q ? ` (mostrando ${lista.length})` : ''} · ${u} unidades · Inventario a costo ${pesos(costo)} · a venta ${pesos(venta)}`;
 }
-$('buscar').oninput = pintar;
+$('buscar').oninput = () => { $('fichaQ').hidden = true; pintar(); };
+function consultarCodigo(t) {
+  const p = db[t];
+  const f = $('fichaQ');
+  if (p) {
+    const c = Number(p.compra) || 0, v = Number(p.valor) || 0;
+    const e = el('button', 'Editar artículo'); e.type = 'button'; e.className = 'btn'; e.style.marginTop = '8px'; e.onclick = () => abrirArticulo(p.codigo);
+    f.className = 'ficha';
+    f.replaceChildren(el('h4', nombre(p)),
+      el('div', `Código ${p.codigo} · En inventario: ${Number(p.cantidad) || 0} unidades`),
+      el('div', `Precio de venta ${pesos(v)}` + (c ? ` · Costo ${pesos(c)} · Ganancia ${pesos(v - c)}` : '')), e);
+    f.hidden = false; $('buscar').value = ''; pintar(); pitar(true);
+    return true;
+  }
+  if (/^\d{6,}$/.test(t)) {
+    const b = el('button', 'Crear artículo con este código'); b.type = 'button'; b.className = 'btn'; b.style.marginTop = '8px';
+    b.onclick = () => abrirArticulo(null, t);
+    f.className = 'ficha no'; f.replaceChildren(el('h4', `No existe el código ${t}`), b);
+    f.hidden = false; $('buscar').value = ''; pintar(); pitar(false);
+    return true;
+  }
+  return false;
+}
+$('buscar').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = $('buscar').value.trim();
+  if (t) consultarCodigo(t);
+});
+$('scanQ').onclick = () => escanear('readerQ', $('scanQ'), txt => consultarCodigo(txt));
 $('mTodos').onclick = () => { $('buscar').value = ''; pintar(); };
 
 /* ---------- Cámara ---------- */
-let scanner = null, ultimo = {c: '', t: 0};
+let scanner = null, scanBtn = null, scanDlg = null, ultimo = {c: '', t: 0};
+function pararSiEs(e) { if (scanDlg === e.target) parar(); }
 async function parar() {
-  const s = scanner; scanner = null;
+  const s = scanner; scanner = null; scanDlg = null; scanBtn = null;
   if (s) { try { await s.stop(); s.clear(); } catch (e) {} }
   $('scanA').textContent = '📷 Escanear código';
   $('scanC').textContent = '📷 Escanear con la cámara';
   $('scanV').textContent = '📷 Escanear';
   $('scanS').textContent = '📷 Escanear';
+  $('scanQ').textContent = '📷 Escanear';
 }
 async function escanear(contenedor, btn, alLeer) {
-  if (scanner) return parar();
+  if (scanner) { const mismo = scanBtn === btn; await parar(); if (mismo) return; }
   try {
+    scanBtn = btn; scanDlg = btn.closest('dialog');
     scanner = new Html5Qrcode(contenedor);
     btn.textContent = 'Detener cámara';
     await scanner.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 260, height: 150}}, txt => {
@@ -425,16 +515,18 @@ function llenar(codigo, p) {
   $('opciones').hidden = true;
   verGanancia();
 }
-function abrirArticulo(codigo, codigoNuevo) {
+let articuloContinuo = false;
+function abrirArticulo(codigo, codigoNuevo, continuo) {
+  articuloContinuo = !!continuo;
   parar();
   llenar(codigo || codigoNuevo || '', codigo ? db[codigo] : null);
   if (!codigo && codigoNuevo && pendienteSurtido === codigoNuevo) { $('cantidad').value = 0; $('cantidad').readOnly = true; }
   if (!$('dArt').open) $('dArt').show();
   if (!codigo && codigoNuevo) $('tipo').focus(); else if (!codigo) $('codigo').focus();
 }
-$('mNuevo').onclick = () => abrirArticulo();
+$('mNuevo').onclick = () => abrirArticulo(null, null, true);
 $('cancelar').onclick = $('xArt').onclick = () => $('dArt').close();
-$('dArt').addEventListener('close', parar);
+$('dArt').addEventListener('close', pararSiEs);
 $('dArt').addEventListener('close', () => { pendienteSurtido = null; $('cantidad').readOnly = false; });
 $('scanA').onclick = () => escanear('readerA', $('scanA'), async txt => {
   await parar();
@@ -458,8 +550,12 @@ $('form').onsubmit = e => {
   if (previo && editando !== p.codigo &&
       !confirm(`Este código ya existe: ${nombre(previo)}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
   if (persistir({...db, [p.codigo]: p})) {
+    const eraNuevo = !editando;
     const venia = pendienteSurtido === p.codigo; pendienteSurtido = null;
-    $('dArt').close(); pintar();
+    $('fichaQ').hidden = true;
+    if (articuloContinuo && eraNuevo && !venia) { llenar('', null); $('codigo').focus(); }
+    else $('dArt').close();
+    pintar();
     $('msg').textContent = 'Guardado ✔ ' + nombre(p);
     if (venia) agregarSurtido(p.codigo);
   }
@@ -498,7 +594,7 @@ function registrar(codigo) {
 }
 $('mConteo').onclick = () => { $('dConteo').show(); $('codigoC').focus(); };
 $('xConteo').onclick = () => $('dConteo').close();
-$('dConteo').addEventListener('close', parar);
+$('dConteo').addEventListener('close', pararSiEs);
 $('scanC').onclick = () => escanear('readerC', $('scanC'), registrar);
 $('codigoC').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
@@ -649,16 +745,19 @@ function nuevaEspera() {
 }
 if (!esperas.length) nuevaEspera();
 let carrito = esperas[activa].items;
+let selLinea = -1;
 function guardarUI() {
   const e = esperas[activa];
   e.pago = document.querySelector('input[name=pago]:checked').value;
   e.recibido = $('recibido').value;
   e.cliente = $('clienteV').value;
+  e.nota = $('notaV').value;
 }
 function cargarUI() {
   const e = esperas[activa];
   document.querySelector(`input[name=pago][value=${e.pago === 'FIADO' ? 'FIADO' : 'EFECTIVO'}]`).checked = true;
-  $('bEfectivo').hidden = e.pago === 'FIADO'; $('bFiado').hidden = e.pago !== 'FIADO';
+  aplicarPago();
+  $('notaV').value = e.nota || '';
   $('recibido').value = e.recibido || '';
   llenarClientes(e.cliente);
 }
@@ -714,7 +813,20 @@ function pintarCarrito() {
     const quitar = btn('✕', () => { carrito.splice(i, 1); pintarCarrito(); }, 'peq pel');
     return [l.codigo, l.nombre, cant, precio, pesos(Math.round(l.cant * l.precio)), quitar];
   });
-  $('carro').replaceChildren(tabla(['Código', 'Producto', 'Cant.', 'Precio', 'Total', ''], filas, [4]));
+  if (selLinea >= carrito.length) selLinea = carrito.length - 1;
+  if (selLinea < 0 && carrito.length) selLinea = carrito.length - 1;
+  const w = tabla(['Código', 'Artículo', 'Cantidad', 'Valor unitario', 'Valor total', ''], filas, [4]);
+  w.querySelectorAll('tbody tr').forEach((tr, i) => {
+    if (!carrito[i]) return;
+    tr.style.cursor = 'pointer';
+    if (i === selLinea) tr.classList.add('sel');
+    tr.onclick = () => { selLinea = i; pintarCarrito(); };
+  });
+  $('carro').replaceChildren(w);
+  const sel = carrito[selLinea];
+  $('ultimoV').textContent = sel ? `${sel.codigo} - ${sel.nombre}` : 'Artículo';
+  $('vuV').textContent = sel ? 'v/u ' + pesos(sel.precio) : '';
+  $('subV').textContent = `${carrito.length} productos · ${suma(carrito, l => l.cant)} unidades · Sub-total ${pesos(totalCarrito())}`;
   $('totalV').textContent = pesos(totalCarrito());
   cambio();
   guardarEsperas(); pintarEsperas();
@@ -724,9 +836,10 @@ function agregar(codigo) {
   if (!p) return false;
   const q = Number($('cantV').value);
   const cant = q > 0 ? q : 1;
-  const l = carrito.find(x => x.codigo === codigo);
+  let l = carrito.find(x => x.codigo === codigo);
   if (l) l.cant += cant;
-  else carrito.push({codigo, nombre: nombre(p), cant, precio: Number(p.valor) || 0, costo: Number(p.compra) || 0});
+  else { l = {codigo, nombre: nombre(p), cant, precio: Number(p.valor) || 0, costo: Number(p.compra) || 0}; carrito.push(l); }
+  selLinea = carrito.indexOf(l);
   $('cantV').value = 1;
   $('resV').textContent = `Agregado: ${nombre(p)}`;
   pintarCarrito();
@@ -761,11 +874,14 @@ $('busV').addEventListener('keydown', e => {
 $('scanV').onclick = () => escanear('readerV', $('scanV'), txt => {
   if (agregar(txt)) pitar(true); else { pitar(false); $('resV').textContent = `Código no registrado: ${txt}`; }
 });
-$('recibido').oninput = cambio;
-document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = () => {
+$('recibido').oninput = () => { cambio(); guardarEsperas(); };
+function aplicarPago() {
   const fiado = document.querySelector('input[name=pago]:checked').value === 'FIADO';
-  $('bEfectivo').hidden = fiado; $('bFiado').hidden = !fiado;
-});
+  $('bEfectivo').hidden = fiado; $('bFiado').hidden = !fiado; $('bClienteG').hidden = fiado;
+  $('estadoV').textContent = fiado ? 'Factura a crédito (fiado)' : 'Factura a contado';
+}
+document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = () => { aplicarPago(); guardarEsperas(); });
+$('notaV').oninput = guardarEsperas;
 
 function llenarClientes(sel) {
   const lista = Object.values(V.clientes).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -785,10 +901,33 @@ $('nuevoCliV').onclick = () => { const id = crearCliente(); if (id) llenarClient
 
 $('mVenta').onclick = () => {
   if (!V.caja.abierta) { alert('Primero abra la caja con el efectivo inicial.'); abrirCaja(); return; }
+  $('fechaV').textContent = new Date().toLocaleDateString('es-CO', {day: 'numeric', month: 'long', year: 'numeric'});
   llenarClientes(); cargarUI(); pintarCarrito(); $('dVenta').show(); $('busV').focus();
 };
-$('xVenta').onclick = () => $('dVenta').close();
-$('dVenta').addEventListener('close', parar);
+$('xVenta').onclick = $('salirV').onclick = () => $('dVenta').close();
+$('venderG').onclick = () => $('vender').click();
+$('mDevol').onclick = () => $('mVentas').click();
+$('modCant').onclick = () => {
+  const l = carrito[selLinea];
+  if (!l) return alert('Seleccione un producto de la lista.');
+  const n = prompt('Nueva cantidad de ' + l.nombre, l.cant);
+  if (n === null) return;
+  if (n.trim() === '' || !(Number(n) > 0)) return alert('Cantidad no válida.');
+  l.cant = Number(n); pintarCarrito();
+};
+$('modPrecio').onclick = () => {
+  const l = carrito[selLinea];
+  if (!l) return alert('Seleccione un producto de la lista.');
+  const n = prompt('Nuevo precio de ' + l.nombre, l.precio);
+  if (n === null) return;
+  if (n.trim() === '' || !(Number(n) >= 0)) return alert('Precio no válido.');
+  l.precio = Number(n); pintarCarrito();
+};
+$('elimLinea').onclick = () => {
+  if (!carrito[selLinea]) return alert('Seleccione un producto de la lista.');
+  carrito.splice(selLinea, 1); pintarCarrito();
+};
+$('dVenta').addEventListener('close', pararSiEs);
 $('resetV').onclick = () => { if (carrito.length && !confirm('¿Cancelar esta venta? Se pierden los productos agregados.')) return; cerrarEspera(); $('busV').focus(); };
 
 $('vender').onclick = () => {
@@ -810,7 +949,7 @@ $('vender').onclick = () => {
   if (faltan.length && !confirm('Inventario insuficiente en: ' + faltan.join(', ') + '. ¿Vender igual?')) return;
   const ahora = new Date().toISOString();
   const venta = {id: V.consec, fecha: ahora, dia: hoy(), caja: V.caja.abierta.id,
-    items: carrito.map(l => ({...l})), total, pago, recibido, cambio: vuelto, cliente};
+    items: carrito.map(l => ({...l})), total, pago, recibido, cambio: vuelto, cliente, nota: $('notaV').value.trim()};
   const nV = {...V, ventas: [...V.ventas, venta], consec: V.consec + 1};
   if (pago === 'FIADO') nV.movs = [...V.movs, {id: nuevoId('m'), fecha: ahora, dia: hoy(), cliente, tipo: 'FIADO', valor: total, venta: venta.id, caja: venta.caja}];
   const nd = {...db};
@@ -878,7 +1017,7 @@ function detalleVenta(id) {
     entradas.push({l, inp, max});
     return [l.nombre, l.cant, dev, inp];
   });
-  $('detVenta').replaceChildren(el('h4', `Venta N° ${v.id} — ${pesos(v.total)} — ${v.pago}`),
+  $('detVenta').replaceChildren(el('h4', `Venta N° ${v.id} — ${pesos(v.total)} — ${v.pago}` + (v.nota ? ` — Nota: ${v.nota}` : '')),
     tabla(['Producto', 'Vendido', 'Devuelto', 'Devolver ahora'], filas, [1, 2]),
     btn('Devolver lo marcado', () => devolver(v, entradas), 'pri'));
 }
@@ -1116,7 +1255,7 @@ function abrirSurtido() {
 }
 $('mSurtido').onclick = abrirSurtido;
 $('xSurtido').onclick = () => $('dSurtido').close();
-$('dSurtido').addEventListener('close', parar);
+$('dSurtido').addEventListener('close', pararSiEs);
 $('vaciarS').onclick = () => {
   if ((B.lineas.length || B.proveedor || B.factura) && !confirm('¿Vaciar este surtido? Se pierde lo escrito.')) return;
   B = borradorVacio(); guardarBorrador(); abrirSurtido();
@@ -1188,19 +1327,76 @@ document.querySelectorAll('.mb').forEach(b => b.onclick = e => {
   cerrarMenus(); d.hidden = !abrir;
 });
 document.addEventListener('click', cerrarMenus);
-function cerrarTodo() {
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  $('winConsulta').hidden = true;
+/* Ventanas: varias a la vez, se arrastran por la barra de título */
+let zTop = 10;
+const REF = {dCaja: () => pintarCaja(), dClientes: () => pintarClientes(), dHistS: () => pintarHistS(),
+             dVentas: () => pintarVentas(), winConsulta: () => pintar()};
+function pintarTareas() {
+  const abiertos = [...document.querySelectorAll('dialog[open]')];
+  const z = d => Number(d.style.zIndex) || 0;
+  const tope = Math.max(0, ...abiertos.map(z));
+  $('tareas').replaceChildren(...abiertos.map(d => {
+    const c = d.querySelector('.titulo').cloneNode(true);
+    c.querySelectorAll('button').forEach(b => b.remove());
+    const b = boton(c.textContent.trim(), () => traer(d, true));
+    b.className = 'tarea' + (z(d) === tope ? ' act' : '');
+    return b;
+  }));
+  $('tareas').hidden = !abiertos.length;
 }
-['mConsulta','mNuevo','mConteo','mVenta','mVentas','mClientes','mCaja','mSurtido','mHistS']
-  .forEach(id => $(id).addEventListener('click', cerrarTodo, true));
-$('mConsulta').onclick = () => { $('winConsulta').hidden = false; pintar(); $('buscar').focus(); };
-$('xConsulta').onclick = () => { $('winConsulta').hidden = true; };
+function traer(d, refrescar) {
+  d.style.zIndex = ++zTop;
+  if (refrescar && REF[d.id]) REF[d.id]();
+  pintarTareas();
+}
+const _show = HTMLDialogElement.prototype.show;
+HTMLDialogElement.prototype.show = function () {
+  const ya = this.open;
+  const otros = [...document.querySelectorAll('dialog[open]')].filter(x => x !== this).length;
+  _show.call(this);
+  if (!ya && otros > 0 && innerWidth > 800 && !this.style.left) {
+    const r = this.getBoundingClientRect(), k = 28 * Math.min(otros, 6);
+    this.style.margin = '0'; this.style.right = 'auto';
+    this.style.left = Math.max(8, r.left + k) + 'px';
+    this.style.top = (48 + k) + 'px';
+  }
+  traer(this, true);
+};
+document.addEventListener('close', e => {
+  const d = e.target;
+  if (d.tagName !== 'DIALOG') return;
+  d.style.left = d.style.top = d.style.margin = d.style.right = d.style.zIndex = '';
+  pintarTareas();
+}, true);
+document.addEventListener('pointerdown', e => {
+  const d = e.target.closest && e.target.closest('dialog');
+  if (d && Number(d.style.zIndex) !== zTop) traer(d, false);
+}, true);
+document.querySelectorAll('dialog .titulo').forEach(t => {
+  t.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const d = t.closest('dialog'), r = d.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const minY = document.querySelector('.menubar').offsetHeight;
+    d.style.margin = '0'; d.style.right = 'auto'; d.style.left = r.left + 'px'; d.style.top = r.top + 'px';
+    t.setPointerCapture(e.pointerId);
+    const mover = ev => {
+      d.style.left = Math.min(Math.max(ev.clientX - dx, 80 - r.width), innerWidth - 80) + 'px';
+      d.style.top = Math.min(Math.max(ev.clientY - dy, minY), innerHeight - 70) + 'px';
+    };
+    const soltar = () => {
+      t.removeEventListener('pointermove', mover); t.removeEventListener('pointerup', soltar); t.removeEventListener('pointercancel', soltar);
+    };
+    t.addEventListener('pointermove', mover); t.addEventListener('pointerup', soltar); t.addEventListener('pointercancel', soltar);
+  });
+});
+$('mConsulta').onclick = () => { $('winConsulta').show(); pintar(); $('buscar').focus(); };
+$('xConsulta').onclick = () => $('winConsulta').close();
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  const abiertos = [...document.querySelectorAll('dialog[open]')];
-  const d = $('dArt').open ? $('dArt') : abiertos[abiertos.length - 1];
-  if (d) d.close(); else $('winConsulta').hidden = true;
+  const z = d => Number(d.style.zIndex) || 0;
+  const arriba = [...document.querySelectorAll('dialog[open]')].sort((a, b) => z(b) - z(a))[0];
+  if (arriba) arriba.close();
 });
 new MutationObserver(() => {
   const t = $('msg').textContent;
