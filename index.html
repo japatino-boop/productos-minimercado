@@ -160,6 +160,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
       <input id="buscar" type="search" placeholder="Escanee o escriba: código, tipo, nombre o peso" autocomplete="off">
       <button type="button" class="btn" id="scanQ">📷 Escanear</button>
       <button type="button" class="btn" id="mTodos">Listar todos</button>
+      <button type="button" class="btn" id="mBajos">⚠ Stock bajo</button>
     </div>
     <div id="readerQ"></div>
     <div id="fichaQ" class="ficha" hidden></div>
@@ -195,6 +196,8 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
     </div>
     <label for="valor">Precio de venta ($)</label>
     <input id="valor" type="number" min="0" step="any" required>
+    <label for="minimo">Stock mínimo (avisar cuando quede esta cantidad o menos)</label>
+    <input id="minimo" type="number" min="0" step="any" placeholder="Opcional">
     <p id="ganancia" class="aviso"></p>
     <div class="acciones">
       <button class="btn pri">Guardar</button>
@@ -324,7 +327,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
     <datalist id="provList"></datalist>
     <div class="barra" style="margin-top:12px">
       <input id="busS" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
-      <input id="cantS" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Cantidad">
+      <input id="cantS" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Unidades" title="Unidades">
       <button type="button" class="btn" id="scanS">📷 Escanear</button>
     </div>
     <div id="sugS" class="sug" hidden></div>
@@ -352,7 +355,9 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 
 <script>
 const $ = id => document.getElementById(id);
-const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor'];
+const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor','minimo'];
+const stockBajo = p => String(p.minimo ?? '') !== '' && (Number(p.cantidad) || 0) <= Number(p.minimo);
+let soloBajos = false;
 const KEY = 'productosMinimercado';
 let db = {};
 try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -380,17 +385,23 @@ const nombre = p => [p.tipo, p.marca, p.peso].filter(Boolean).join(' ');
 function pintar() {
   const q = limpio($('buscar').value);
   const todos = Object.values(db).sort((a, b) => (a.tipo + a.marca + a.peso).localeCompare(b.tipo + b.marca + b.peso, 'es'));
-  const lista = q ? todos.filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)) : todos;
+  const bajos = todos.filter(stockBajo);
+  let lista = q ? todos.filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)) : todos;
+  if (soloBajos) lista = lista.filter(stockBajo);
+  $('mBajos').textContent = '⚠ Stock bajo' + (bajos.length ? ` (${bajos.length})` : '');
+  $('mBajos').style.fontWeight = soloBajos ? '700' : '';
+  $('mBajos').style.outline = soloBajos ? '2px solid #a11d1d' : '';
   const filas = lista.map(p => {
     const tr = document.createElement('tr');
     tr.onclick = () => abrirArticulo(p.codigo);
+    if (stockBajo(p)) { tr.style.color = '#a11d1d'; tr.style.fontWeight = '600'; tr.title = `Stock bajo (mínimo ${p.minimo})`; }
     const c = (t, n) => { const td = el('td', t, n ? 'n' : ''); tr.append(td); };
-    c(p.tipo); c(p.codigo); c([p.marca, p.peso].filter(Boolean).join(' ')); c(Number(p.cantidad) || 0, 1);
+    c(p.tipo); c(p.codigo); c([p.marca, p.peso].filter(Boolean).join(' ')); c((stockBajo(p) ? '⚠ ' : '') + (Number(p.cantidad) || 0), 1);
     c(p.compra ? pesos(p.compra) : '', 1); c(pesos(p.valor), 1);
     return tr;
   });
   if (!filas.length) {
-    const tr = document.createElement('tr'); const td = el('td', todos.length ? 'Sin resultados.' : 'Aún no hay productos. Toque "Nuevo artículo".');
+    const tr = document.createElement('tr'); const td = el('td', soloBajos ? 'No hay productos con stock bajo.' : todos.length ? 'Sin resultados.' : 'Aún no hay productos. Toque "Nuevo artículo".');
     td.colSpan = 6; tr.append(td); filas.push(tr);
   }
   $('tbody').replaceChildren(...filas);
@@ -399,6 +410,7 @@ function pintar() {
   const venta = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.valor) || 0), 0);
   $('pie').textContent = `${todos.length} productos${q ? ` (mostrando ${lista.length})` : ''} · ${u} unidades · Inventario a costo ${pesos(costo)} · a venta ${pesos(venta)}`;
 }
+$('mBajos').onclick = () => { soloBajos = !soloBajos; $('fichaQ').hidden = true; pintar(); };
 $('buscar').oninput = () => { $('fichaQ').hidden = true; pintar(); };
 function consultarCodigo(t) {
   const p = db[t];
@@ -408,7 +420,7 @@ function consultarCodigo(t) {
     const e = el('button', 'Editar artículo'); e.type = 'button'; e.className = 'btn'; e.style.marginTop = '8px'; e.onclick = () => abrirArticulo(p.codigo);
     f.className = 'ficha';
     f.replaceChildren(el('h4', nombre(p)),
-      el('div', `Código ${p.codigo} · En inventario: ${Number(p.cantidad) || 0} unidades`),
+      el('div', `Código ${p.codigo} · En inventario: ${Number(p.cantidad) || 0} unidades` + (stockBajo(p) ? ` · ⚠ STOCK BAJO (mínimo ${p.minimo})` : '')),
       el('div', `Precio de venta ${pesos(v)}` + (c ? ` · Costo ${pesos(c)} · Ganancia ${pesos(v - c)}` : '')), e);
     f.hidden = false; $('buscar').value = ''; pintar(); pitar(true);
     return true;
@@ -545,6 +557,7 @@ $('form').onsubmit = e => {
   CAMPOS.forEach(c => p[c] = $(c).value.trim());
   ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
   p.cantidad = Number(p.cantidad) || 0;
+  if (p.minimo !== '') p.minimo = Math.max(0, Number(p.minimo) || 0);
   if (!p.codigo) return;
   const previo = db[p.codigo];
   if (previo && editando !== p.codigo &&
@@ -952,12 +965,20 @@ $('vender').onclick = () => {
     items: carrito.map(l => ({...l})), total, pago, recibido, cambio: vuelto, cliente, nota: $('notaV').value.trim()};
   const nV = {...V, ventas: [...V.ventas, venta], consec: V.consec + 1};
   if (pago === 'FIADO') nV.movs = [...V.movs, {id: nuevoId('m'), fecha: ahora, dia: hoy(), cliente, tipo: 'FIADO', valor: total, venta: venta.id, caja: venta.caja}];
+  const carrito0 = carrito.map(l => ({...l}));
   const nd = {...db};
   carrito.forEach(l => { const p = nd[l.codigo]; if (p) nd[l.codigo] = {...p, cantidad: (Number(p.cantidad) || 0) - l.cant}; });
   if (!persistirV(nV)) return;
   if (!persistir(nd)) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
   $('resV').textContent = `Venta N° ${venta.id} registrada ✔ Total ${pesos(total)}` + (pago === 'EFECTIVO' ? ` · Cambio ${pesos(vuelto)}` : ` · Fiado a ${V.clientes[cliente]?.nombre || ''}`);
   cerrarEspera(); llenarClientes(esperas[activa].cliente); pintar(); pitar(true);
+  const avisos = carrito0.map(l => nd[l.codigo]).filter(p => p && stockBajo(p))
+    .map(p => `${nombre(p)}: quedan ${Number(p.cantidad) || 0} (mínimo ${p.minimo})`);
+  if (avisos.length) {
+    const sp = el('span', ' ⚠ STOCK BAJO → ' + avisos.join(' · '));
+    sp.style.cssText = 'color:#a11d1d;font-weight:700';
+    $('resV').append(sp);
+  }
   $('busV').focus();
 };
 
@@ -1144,6 +1165,7 @@ let B = borradorVacio();
 try { const g = JSON.parse(localStorage.getItem(KB)); if (g && Array.isArray(g.lineas)) B = {...B, ...g}; } catch (e) {}
 function guardarBorrador() { try { localStorage.setItem(KB, JSON.stringify(B)); } catch (e) {} }
 let pendienteSurtido = null;
+const redondeo2 = n => Math.round(n * 100) / 100;
 const redondear50 = n => Math.round(n / 50) * 50;
 const utilidadDe = l => l.costo > 0 ? Math.round((l.precio - l.costo) / l.costo * 100) : 0;
 
@@ -1162,33 +1184,44 @@ function resumenSurtido() {
   $('difS').style.color = (f === null || f === tot) ? '#1c5a32' : '#a11d1d';
 }
 function pintarSurtido() {
-  const t = document.createElement('table'); t.className = 'plana'; t.style.minWidth = '700px';
+  const t = document.createElement('table'); t.className = 'plana'; t.style.minWidth = "800px";
   const cab = document.createElement('tr');
-  ['Producto', 'Cant.', 'Costo unit.', 'Utilidad %', 'Precio venta', 'Subtotal', ''].forEach((c, i) => cab.append(el('th', c, i === 5 ? 'n' : '')));
+  ['Producto', 'Unidades', 'Total línea', 'Costo unit.', 'Utilidad %', 'Precio venta', 'Subtotal', ''].forEach((c, i) => cab.append(el('th', c, i === 5 ? 'n' : '')));
   const th = document.createElement('thead'); th.append(cab);
   const tb = document.createElement('tbody');
   const celda = n => { const td = document.createElement('td'); td.append(n); return td; };
   B.lineas.forEach((l, i) => {
     const tr = document.createElement('tr');
+    let util, precio, total, costo;
     const sub = el('td', null, 'n');
-    let util, precio;
-    const refrescar = () => {
+    const refrescar = (deTotal) => {
       sub.textContent = pesos(Math.round(l.cant * l.costo));
+      if (!deTotal) total.value = Math.round(l.cant * l.costo);
       tr.style.color = l.precio < l.costo ? '#a11d1d' : '';
       resumenSurtido(); guardarBorrador();
     };
-    const cant = numInput(l.cant, v => { l.cant = v; refrescar(); }, '70px');
-    const costo = numInput(l.costo, v => { l.costo = v; util.value = utilidadDe(l); refrescar(); });
+    const cant = numInput(l.cant, v => {
+      l.cant = v;
+      if (l.totalFijo > 0 && v > 0) {  // total escrito: el unitario se recalcula solo
+        l.costo = l.totalFijo / v; costo.value = redondeo2(l.costo); util.value = utilidadDe(l);
+        refrescar(true);
+      } else refrescar();
+    }, '70px');
+    total = numInput(Math.round(l.cant * l.costo), v => {
+      l.totalFijo = v; l.costo = l.cant > 0 ? v / l.cant : 0;
+      costo.value = redondeo2(l.costo); util.value = utilidadDe(l); refrescar(true);
+    }, '100px');
+    costo = numInput(redondeo2(l.costo), v => { l.totalFijo = 0; l.costo = v; util.value = utilidadDe(l); refrescar(); });
     util = numInput(utilidadDe(l), v => { l.precio = redondear50(l.costo * (1 + v / 100)); precio.value = l.precio; refrescar(); }, '70px');
     precio = numInput(l.precio, v => { l.precio = v; util.value = utilidadDe(l); refrescar(); });
     const quitar = btn('✕', () => { B.lineas.splice(i, 1); guardarBorrador(); pintarSurtido(); }, 'peq pel');
-    sub.textContent = pesos(Math.round(l.cant * l.costo));
     tr.style.color = l.precio < l.costo ? '#a11d1d' : '';
-    tr.append(celda(l.nombre), celda(cant), celda(costo), celda(util), celda(precio), sub, celda(quitar));
+    tr.append(celda(l.nombre), celda(cant), celda(total), celda(costo), celda(util), celda(precio), sub, celda(quitar));
+    sub.textContent = pesos(Math.round(l.cant * l.costo));
     tb.append(tr);
   });
   if (!B.lineas.length) {
-    const tr = document.createElement('tr'); const td = el('td', 'Escanee o busque los productos del surtido.'); td.colSpan = 7; tr.append(td); tb.append(tr);
+    const tr = document.createElement('tr'); const td = el('td', 'Escanee o busque los productos del surtido.'); td.colSpan = 8; tr.append(td); tb.append(tr);
   }
   t.append(th, tb);
   const w = el('div', null, 'tabla chica'); w.append(t);
@@ -1290,7 +1323,7 @@ $('guardarS').onclick = () => {
 
 function pintarHistS() {
   const filas = Surt.slice(-50).reverse().map(s => [s.diaFactura || s.dia, s.proveedor, s.factura || '—',
-    suma(s.items, i => i.cant), pesos(s.total), btn('Ver', () => verSurtido(s.id), 'peq')]);
+    suma(s.items, i => i.cant), s.anulado ? 'ANULADO' : pesos(s.total), btn('Ver', () => verSurtido(s.id), 'peq')]);
   $('listaHistS').replaceChildren(tabla(['Fecha', 'Proveedor', 'Factura', 'Unidades', 'Total', ''], filas, [3, 4]));
   $('detHistS').replaceChildren();
 }
@@ -1299,6 +1332,30 @@ function verSurtido(id) {
   const filas = s.items.map(i => [i.nombre, i.cant, `${pesos(i.costoAnt)} → ${pesos(i.costo)}`, `${pesos(i.precioAnt)} → ${pesos(i.precio)}`]);
   $('detHistS').replaceChildren(el('h4', `${s.proveedor} · factura ${s.factura || 's/n'} · ${pesos(s.total)}`),
     tabla(['Producto', 'Cant.', 'Costo', 'Precio de venta'], filas, [1]));
+  if (s.anulado) $('detHistS').append(el('p', `⛔ Surtido ANULADO el ${s.anulado.slice(0, 10)}. El stock se devolvió.`, 'aviso'));
+  else $('detHistS').append(btn('Anular este surtido', () => anularSurtido(s.id), 'pel'));
+}
+function anularSurtido(id) {
+  const s = Surt.find(x => x.id === id);
+  if (!s || s.anulado) return;
+  const bajaStock = s.items.filter(i => (Number((db[i.codigo] || {}).cantidad) || 0) < i.cant).map(i => i.nombre);
+  let m = `¿Anular el surtido de ${s.proveedor} (factura ${s.factura || 's/n'}, ${pesos(s.total)})?\n\nSe restan las unidades que ingresó y se devuelven el costo y precio anteriores.`;
+  if (bajaStock.length) m += `\n\nOjo: de estos productos ya quedan menos unidades de las que ingresó (se venden o se contaron de nuevo), así que el stock quedará en 0: ${bajaStock.join(', ')}.`;
+  if (!confirm(m)) return;
+  const nd = {...db};
+  for (const i of s.items) {
+    const p = nd[i.codigo];
+    if (!p) continue;
+    const q = {...p, cantidad: Math.max(0, (Number(p.cantidad) || 0) - i.cant)};
+    // solo se devuelve costo/precio si nadie los cambió después de este surtido
+    if (Number(p.compra) === i.costo) q.compra = i.costoAnt;
+    if (Number(p.valor) === i.precio) q.valor = i.precioAnt;
+    nd[i.codigo] = q;
+  }
+  if (!persistirS(Surt.map(x => x.id === id ? {...x, anulado: new Date().toISOString()} : x))) return;
+  if (!persistir(nd)) alert('Se marcó como anulado, pero no se pudo actualizar el inventario.');
+  pintar(); pintarHistS(); verSurtido(id);
+  $('msg').textContent = 'Surtido anulado ✔ El inventario quedó como estaba antes.';
 }
 $('mHistS').onclick = () => { pintarHistS(); $('dHistS').show(); };
 $('xHistS').onclick = () => $('dHistS').close();
