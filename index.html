@@ -22,6 +22,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background-size:cover;
 button,input,select{font:inherit}
 button{cursor:pointer}
 .menubar{display:flex;flex-wrap:wrap;gap:2px;padding:3px 6px;background:#f2f2f2;border-bottom:1px solid #c4c4c4;position:sticky;top:0;z-index:100000}
+.nest{margin-left:auto;font-size:12px;border:0;background:none;padding:6px 8px;white-space:nowrap;color:#555}.nest.ok{color:#1c5a32}.nest.mal{color:#a11d1d;font-weight:700}.nest.aviso{color:#8a5a00}
 .menubar>button,.dd>button{background:none;border:1px solid transparent;border-radius:3px;padding:6px 12px;color:#1d2330}
 .menubar>button:hover,.dd>button:hover{background:#dbe8f8;border-color:#a8c3e6}
 .dd{position:relative}
@@ -65,7 +66,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 100px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){#tcli td:last-child{white-space:normal}#tcli .peq{margin:2px 2px 2px 0}#tcli table.prov th:nth-child(3),#tcli table.prov td:nth-child(3){display:none}dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 100px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 dialog.ancho{width:min(900px,calc(100vw - 20px))}
 input[type=radio]{width:auto}
 .pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
@@ -138,6 +139,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
       <button type="button" id="mConsulta">Consulta de inventario</button>
       <button type="button" id="mNuevo">Nuevo artículo</button>
       <button type="button" id="mSurtido">Ingresar surtido (factura de proveedor)</button>
+      <button type="button" id="mProveedores">Proveedores</button>
       <button type="button" id="mHistS">Historial de surtidos</button>
       <button type="button" id="mConteo">Toma de inventario</button>
     </div>
@@ -145,6 +147,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   <div class="dd">
     <button type="button" class="mb" id="mArchivo">⚙ Más ▾</button>
     <div class="ddc" id="ddc" hidden>
+      <button type="button" id="mNube">☁ Sincronizar con la nube</button>
       <button type="button" id="mNombre">Nombre del negocio</button>
       <button type="button" id="export">Guardar productos (CSV para Excel)</button>
       <button type="button" id="import">Importar copia de productos</button>
@@ -153,6 +156,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
     </div>
   </div>
   <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
+  <button type="button" id="nubeEst" class="nest" hidden></button>
 </nav>
 <div id="toast" class="toast" hidden></div>
 <div id="tareas" class="tareas" hidden></div>
@@ -250,6 +254,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
         <h5>Datos de cliente</h5>
         <div id="bClienteG"><b>CLIENTE GENERAL</b> <span class="gris">· venta de contado</span></div>
         <div id="bFiado" hidden>
+          <input id="buscarCliV" placeholder="Buscar cliente por nombre o teléfono" autocomplete="off" style="margin-bottom:6px">
           <div class="barra"><select id="clienteV" style="flex:1 1 200px" aria-label="Cliente"></select><button type="button" class="btn" id="nuevoCliV">+ Nuevo cliente</button></div>
         </div>
       </div>
@@ -300,12 +305,35 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 
 <!-- Clientes -->
 <dialog id="dClientes" class="ancho">
-  <div class="titulo"><span>👥 Clientes y fiados</span><button type="button" class="cerrar" id="xClientes" aria-label="Cerrar">✕</button></div>
+  <div class="titulo"><span>📒 Proveedores y clientes</span><button type="button" class="cerrar" id="xClientes" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
-    <button type="button" class="btn" id="nuevoCli2">+ Nuevo cliente</button>
+    <div class="esperas">
+      <button type="button" class="tab" id="tabCli">👥 Clientes (fiados)</button>
+      <button type="button" class="tab" id="tabProv">🚚 Proveedores</button>
+    </div>
+    <div class="barra">
+      <input id="buscarDir" type="search" placeholder="Buscar por nombre, teléfono o documento" autocomplete="off">
+      <button type="button" class="btn pri" id="nuevoDir">+ Nuevo</button>
+    </div>
     <div id="tcli"></div>
     <div id="movCli"></div>
   </div>
+</dialog>
+
+<!-- Ficha de cliente o proveedor -->
+<dialog id="dPersona">
+  <div class="titulo"><span id="tPersona">Nuevo cliente</span><button type="button" class="cerrar" id="xPersona" aria-label="Cerrar">✕</button></div>
+  <form class="cuerpo" id="formP">
+    <label for="pNombre">Nombre</label><input id="pNombre" required autocomplete="off" style="text-transform:uppercase">
+    <label for="pTel">Teléfono</label><input id="pTel" type="tel" autocomplete="off">
+    <label for="pDoc">Cédula o NIT</label><input id="pDoc" autocomplete="off">
+    <label for="pNota">Dirección o nota</label><input id="pNota" autocomplete="off">
+    <div class="acciones">
+      <button class="btn pri">Guardar</button>
+      <button type="button" class="btn" id="cancelarP">Cancelar</button>
+      <button type="button" class="btn pel" id="borrarP" hidden>Eliminar</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- Ventas y devoluciones -->
@@ -324,11 +352,10 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   <div class="titulo"><span>📥 Ingreso de surtido (factura de proveedor)</span><button type="button" class="cerrar" id="xSurtido" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
     <div class="tres">
-      <div><label for="provS">Proveedor</label><input id="provS" list="provList" autocomplete="off" placeholder="Ej: Postobón"></div>
+      <div><label for="provS">Proveedor</label><input id="provS" autocomplete="off" placeholder="Toque para ver la lista o escriba"><div id="opProv" class="sug" hidden></div><button type="button" class="btn peq" id="nuevoProvS" style="margin-top:4px">+ Nuevo proveedor</button></div>
       <div><label for="facS">N° de factura</label><input id="facS" autocomplete="off" placeholder="Opcional"></div>
       <div><label for="fechaS">Fecha de la factura</label><input id="fechaS" type="date"></div>
     </div>
-    <datalist id="provList"></datalist>
     <div class="barra" style="margin-top:12px">
       <input id="busS" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 240px">
       <input id="cantS" type="number" min="0" step="any" value="1" style="width:80px" aria-label="Unidades" title="Unidades">
@@ -357,8 +384,41 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   </div>
 </dialog>
 
+<dialog id="dNube" class="ancho">
+  <div class="titulo"><span>☁ Sincronizar con la nube</span><button type="button" class="cerrar" id="xNube" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <p id="nubeMsg" class="aviso" role="status"></p>
+    <label for="nubeCfg">Configuración de Firebase (péguela completa)</label>
+    <textarea id="nubeCfg" rows="5" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };' style="width:100%;font-family:monospace;font-size:12px"></textarea>
+    <div class="dos">
+      <div><label for="nubeNeg">Nombre del negocio en la nube</label><input id="nubeNeg" value="principal" autocomplete="off"></div>
+      <div><label for="nubeMail">Correo</label><input id="nubeMail" type="email" autocomplete="username"></div>
+    </div>
+    <label for="nubeClave">Clave</label>
+    <input id="nubeClave" type="password" autocomplete="current-password">
+    <div class="acciones">
+      <button type="button" class="btn pri" id="nubeConectar">Conectar</button>
+      <button type="button" class="btn pel" id="nubeDesc" hidden>Desconectar</button>
+    </div>
+    <details style="margin-top:12px"><summary><b>¿Cómo se prepara Firebase? (una sola vez)</b></summary>
+      <ol style="line-height:1.5">
+        <li>En la consola de Firebase abra su proyecto → <b>Authentication → Método de acceso</b> y active <b>Correo y contraseña</b>. En <b>Usuarios</b> cree un correo y clave para usted y uno por cada empleado.</li>
+        <li><b>Firestore Database</b>: cree la base de datos si no existe.</li>
+        <li>En Firestore → <b>Reglas</b>, agregue este bloque dentro de <code>match /databases/{database}/documents</code> y toque Publicar:
+<pre style="white-space:pre-wrap;background:#f4f4f4;padding:6px;font-size:12px">match /minimercados/{negocio}/{document=**} {
+  allow read, write: if request.auth != null
+    && request.auth.token.firebase.sign_in_provider == 'password';
+}</pre></li>
+        <li>En Configuración del proyecto → Tus apps → app web, copie el bloque <code>firebaseConfig</code> y péguelo arriba.</li>
+        <li>Repita en cada celular o PC: pegue la configuración, escriba el mismo nombre de negocio y entre con su correo y clave.</li>
+      </ol>
+    </details>
+  </div>
+</dialog>
+
 <script>
 const $ = id => document.getElementById(id);
+var nubeHook = null;
 const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor','minimo'];
 const stockBajo = p => String(p.minimo ?? '') !== '' && (Number(p.cantidad) || 0) <= Number(p.minimo);
 let soloBajos = false;
@@ -371,7 +431,7 @@ const pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
 Object.values(db).forEach(p => ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c])));
 
 function persistir(nueva) {
-  try { localStorage.setItem(KEY, JSON.stringify(nueva)); db = nueva; return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(nueva)); const ant = db; db = nueva; if (nubeHook) nubeHook('db', ant, nueva); return true; }
   catch (e) { $('msg').textContent = 'No se pudo guardar en este navegador.'; return false; }
 }
 function el(tag, texto, clase) {
@@ -709,7 +769,7 @@ const KV = 'ventasMinimercado';
 let V = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1};
 try { const g = JSON.parse(localStorage.getItem(KV)); if (g) V = {...V, ...g}; } catch (e) {}
 function persistirV(n) {
-  try { localStorage.setItem(KV, JSON.stringify(n)); V = n; return true; }
+  try { localStorage.setItem(KV, JSON.stringify(n)); const ant = V; V = n; if (nubeHook) nubeHook('V', ant, n); return true; }
   catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
 }
 const hoy = () => new Date().toLocaleDateString('sv-SE');
@@ -776,6 +836,7 @@ function cargarUI() {
   aplicarPago();
   $('notaV').value = e.nota || '';
   $('recibido').value = e.recibido || '';
+  $('buscarCliV').value = '';
   llenarClientes(e.cliente);
 }
 function guardarEsperas() {
@@ -899,9 +960,18 @@ function aplicarPago() {
 }
 document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = () => { aplicarPago(); guardarEsperas(); });
 $('notaV').oninput = guardarEsperas;
+$('buscarCliV').oninput = () => {
+  llenarClientes($('clienteV').value);
+  const reales = [...$('clienteV').options].filter(o => o.value);
+  if (!$('clienteV').value && reales.length === 1) $('clienteV').value = reales[0].value;
+  guardarEsperas();
+};
 
 function llenarClientes(sel) {
-  const lista = Object.values(V.clientes).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const q = limpio($('buscarCliV').value);
+  const lista = Object.values(V.clientes)
+    .filter(c => c.id === sel || limpio(c.nombre + ' ' + (c.telefono || '')).includes(q))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   $('clienteV').replaceChildren(new Option('— Elija un cliente —', ''),
     ...lista.map(c => new Option(`${c.nombre} (debe ${pesosS(saldoDe(c.id))})`, c.id)));
   if (sel) $('clienteV').value = sel;
@@ -914,7 +984,7 @@ function crearCliente() {
   if (!persistirV({...V, clientes: {...V.clientes, [id]: {id, nombre: mayus(n.trim()), telefono: t.trim()}}})) return null;
   return id;
 }
-$('nuevoCliV').onclick = () => { const id = crearCliente(); if (id) llenarClientes(id); };
+$('nuevoCliV').onclick = () => abrirPersona('clientes', null, id => { llenarClientes(id); guardarEsperas(); });
 
 $('mVenta').onclick = () => {
   if (!V.caja.abierta) { alert('Primero abra la caja con el efectivo inicial.'); abrirCaja(); return; }
@@ -965,7 +1035,7 @@ $('vender').onclick = () => {
     .map(l => `${l.nombre} (hay ${Number(db[l.codigo]?.cantidad) || 0})`);
   if (faltan.length && !confirm('Inventario insuficiente en: ' + faltan.join(', ') + '. ¿Vender igual?')) return;
   const ahora = new Date().toISOString();
-  const venta = {id: V.consec, fecha: ahora, dia: hoy(), caja: V.caja.abierta.id,
+  const venta = {id: V.consec, doc: nuevoId('v'), fecha: ahora, dia: hoy(), caja: V.caja.abierta.id,
     items: carrito.map(l => ({...l})), total, pago, recibido, cambio: vuelto, cliente, nota: $('notaV').value.trim()};
   const nV = {...V, ventas: [...V.ventas, venta], consec: V.consec + 1};
   if (pago === 'FIADO') nV.movs = [...V.movs, {id: nuevoId('m'), fecha: ahora, dia: hoy(), cliente, tipo: 'FIADO', valor: total, venta: venta.id, caja: venta.caja}];
@@ -987,15 +1057,6 @@ $('vender').onclick = () => {
 };
 
 /* Clientes */
-function pintarClientes() {
-  const lista = Object.values(V.clientes).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  const filas = lista.map(c => {
-    const acc = el('span');
-    acc.append(btn('Movimientos', () => verMovs(c.id), 'peq'), ' ', btn('Abonar', () => abonar(c.id), 'peq'));
-    return [c.nombre, c.telefono, pesosS(saldoDe(c.id)), acc];
-  });
-  $('tcli').replaceChildren(tabla(['Cliente', 'Teléfono', 'Saldo', ''], filas, [2]));
-}
 function verMovs(id) {
   const movs = V.movs.filter(m => m.cliente === id).slice(-15).reverse();
   const filas = movs.map(m => [m.dia + ' ' + horaDe(m.fecha),
@@ -1013,11 +1074,10 @@ function abonar(id) {
   if (!(n > 0)) return alert('Valor no válido.');
   if (n > s && !confirm('El abono es mayor al saldo. ¿Continuar?')) return;
   const mov = {id: nuevoId('m'), fecha: new Date().toISOString(), dia: hoy(), cliente: id, tipo: 'ABONO', valor: n, caja: V.caja.abierta.id};
-  if (persistirV({...V, movs: [...V.movs, mov]})) { pintarClientes(); verMovs(id); }
+  if (persistirV({...V, movs: [...V.movs, mov]})) { pintarDir(); verMovs(id); }
 }
-$('mClientes').onclick = () => { pintarClientes(); $('movCli').replaceChildren(); $('dClientes').show(); };
+$('mClientes').onclick = () => abrirDir('clientes');
 $('xClientes').onclick = () => $('dClientes').close();
-$('nuevoCli2').onclick = () => { if (crearCliente()) pintarClientes(); };
 
 /* Ventas y devoluciones */
 const devueltoDe = (ventaId, codigo) =>
@@ -1135,7 +1195,7 @@ $('xCaja').onclick = () => $('dCaja').close();
 
 /* Copia completa (productos + ventas) */
 $('expFull').onclick = () => {
-  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V, surtidos: Surt};
+  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V, surtidos: Surt, proveedores: P};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
   a.download = `copia-completa-${hoy()}.json`; a.click();
@@ -1150,8 +1210,8 @@ $('archivoJ').onchange = async () => {
     if (!d || d.tipo !== 'inventario-completo' || typeof d.productos !== 'object' || !d.productos || typeof d.ventas !== 'object' || !d.ventas) throw new Error('formato');
     const vv = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1, ...d.ventas};
     if (!Array.isArray(vv.ventas) || !Array.isArray(vv.movs) || !Array.isArray(vv.devs)) throw new Error('formato');
-    if (!confirm(`Esto REEMPLAZA todos los productos y ventas actuales por los de la copia (${Object.keys(d.productos).length} productos, ${vv.ventas.length} ventas). ¿Continuar?`)) return;
-    if (persistir(d.productos) && persistirV(vv) && persistirS(Array.isArray(d.surtidos) ? d.surtidos : [])) { pintar(); alert('Copia completa importada ✔'); }
+    if (!confirm(`Esto REEMPLAZA todos los productos y ventas actuales por los de la copia (${Object.keys(d.productos).length} productos, ${vv.ventas.length} ventas).` + (NC.activa ? '\n\n⚠ La sincronización está activa: también se reemplazan los datos en la NUBE y en los demás equipos.' : '') + ' ¿Continuar?')) return;
+    if (persistir(d.productos) && persistirV(vv) && persistirS(Array.isArray(d.surtidos) ? d.surtidos : []) && persistirP(d.proveedores && typeof d.proveedores === 'object' ? d.proveedores : {})) { pintar(); alert('Copia completa importada ✔'); }
   } catch (e) { alert('No se pudo leer la copia completa.'); }
 };
 
@@ -1161,7 +1221,7 @@ const KS = 'surtidosMinimercado', KB = 'surtidoBorrador';
 let Surt = [];
 try { const g = JSON.parse(localStorage.getItem(KS)); if (Array.isArray(g)) Surt = g; } catch (e) {}
 function persistirS(n) {
-  try { localStorage.setItem(KS, JSON.stringify(n)); Surt = n; return true; }
+  try { localStorage.setItem(KS, JSON.stringify(n)); const ant = Surt; Surt = n; if (nubeHook) nubeHook('S', ant, n); return true; }
   catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
 }
 const borradorVacio = () => ({proveedor: '', factura: '', fecha: hoy(), total: '', lineas: []});
@@ -1286,7 +1346,6 @@ $('totFactS').oninput = () => { B.total = $('totFactS').value; resumenSurtido();
 
 function abrirSurtido() {
   $('provS').value = B.proveedor; $('facS').value = B.factura; $('fechaS').value = B.fecha || hoy(); $('totFactS').value = B.total;
-  $('provList').replaceChildren(...[...new Set(Surt.map(s => s.proveedor))].map(p => new Option(p)));
   pintarSurtido();
   $('dSurtido').show(); $('busS').focus();
 }
@@ -1320,6 +1379,7 @@ $('guardarS').onclick = () => {
     proveedor, factura: B.factura.trim(), items, total};
   if (!persistirS([...Surt, reg])) return;
   if (!persistir(nd)) alert('El surtido se guardó, pero no se pudo actualizar el inventario. Revise las cantidades.');
+  agregarProveedorSiNuevo(proveedor);
   B = borradorVacio(); guardarBorrador();
   $('dSurtido').close(); pintar();
   $('msg').textContent = `Surtido de ${proveedor} guardado ✔ ${items.length} productos, ${pesos(total)}`;
@@ -1364,6 +1424,134 @@ function anularSurtido(id) {
 $('mHistS').onclick = () => { pintarHistS(); $('dHistS').show(); };
 $('xHistS').onclick = () => $('dHistS').close();
 
+/* ---------- Proveedores y clientes ---------- */
+const KP = 'proveedoresMinimercado';
+let P = {};
+try { const g = JSON.parse(localStorage.getItem(KP)); if (g && typeof g === 'object' && !Array.isArray(g)) P = g; } catch (e) {}
+function persistirP(n) {
+  try { localStorage.setItem(KP, JSON.stringify(n)); const ant = P; P = n; if (nubeHook) nubeHook('P', ant, n); return true; }
+  catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
+}
+function agregarProveedorSiNuevo(nom) {
+  if (!nom || Object.values(P).some(x => limpio(x.nombre) === limpio(nom))) return;
+  const id = nuevoId('p');
+  persistirP({...P, [id]: {id, nombre: nom, telefono: '', doc: '', nota: ''}});
+}
+(() => {
+  const nuevos = {...P}; let k = 0, cambio = false;
+  Surt.forEach(s => {
+    if (s.proveedor && !Object.values(nuevos).some(x => limpio(x.nombre) === limpio(s.proveedor))) {
+      const id = 'p' + Date.now() + (k++); nuevos[id] = {id, nombre: s.proveedor, telefono: '', doc: '', nota: ''}; cambio = true;
+    }
+  });
+  if (cambio) persistirP(nuevos);
+})();
+const provNombres = () => [...new Set(Object.values(P).map(x => x.nombre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+
+function combo(input, caja, items) {
+  const mostrar = f => {
+    const hall = items().filter(t => limpio(t).includes(limpio(f)));
+    caja.replaceChildren(...hall.map(t => boton(t, () => {
+      input.value = t; input.dispatchEvent(new Event('input')); caja.hidden = true;
+    })));
+    caja.hidden = !hall.length;
+  };
+  input.addEventListener('click', () => mostrar(''));
+  input.addEventListener('input', () => mostrar(input.value));
+  document.addEventListener('click', e => { if (e.target !== input && !caja.contains(e.target)) caja.hidden = true; });
+}
+combo($('provS'), $('opProv'), provNombres);
+$('nuevoProvS').onclick = () => abrirPersona('proveedores', null, (id, reg) => {
+  $('provS').value = reg.nombre; B.proveedor = reg.nombre; guardarBorrador();
+});
+
+let dirTab = 'clientes';
+function abrirDir(tab) {
+  dirTab = tab; $('buscarDir').value = '';
+  pintarDir(); $('dClientes').show(); $('buscarDir').focus();
+}
+function pintarDir() {
+  $('tabCli').className = 'tab' + (dirTab === 'clientes' ? ' act' : '');
+  $('tabProv').className = 'tab' + (dirTab === 'proveedores' ? ' act' : '');
+  const q = limpio($('buscarDir').value);
+  const coincide = x => limpio([x.nombre, x.telefono, x.doc, x.nota].join(' ')).includes(q);
+  const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
+  const salida = [];
+  if (dirTab === 'clientes') {
+    const todos = Object.values(V.clientes);
+    const filas = todos.filter(coincide).sort(porNombre).map(c => {
+      const acc = el('span');
+      acc.append(btn('Movimientos', () => verMovs(c.id), 'peq'), ' ', btn('Abonar', () => abonar(c.id), 'peq'), ' ', btn('Editar', () => abrirPersona('clientes', c.id, null), 'peq'));
+      return [c.nombre, c.telefono || '', pesosS(saldoDe(c.id)), acc];
+    });
+    const deuda = suma(todos, c => Math.max(0, saldoDe(c.id)));
+    salida.push(tabla(['Cliente', 'Teléfono', 'Saldo', ''], filas, [2]),
+      el('div', `${todos.length} clientes · Total por cobrar: ${pesos(deuda)}`, 'pie'));
+  } else {
+    const filas = Object.values(P).filter(coincide).sort(porNombre).map(x => {
+      const compras = Surt.filter(s => limpio(s.proveedor) === limpio(x.nombre));
+      const ult = compras.length ? (compras[compras.length - 1].diaFactura || compras[compras.length - 1].dia) : '—';
+      return [x.nombre, x.telefono || '', x.doc || '', ult, btn('Editar', () => abrirPersona('proveedores', x.id, null), 'peq')];
+    });
+    const tp = tabla(['Proveedor', 'Teléfono', 'NIT', 'Última compra', ''], filas);
+    tp.querySelector('table').classList.add('prov');
+    salida.push(tp,
+      el('div', `${Object.keys(P).length} proveedores`, 'pie'));
+  }
+  $('tcli').replaceChildren(...salida);
+  $('movCli').replaceChildren();
+}
+$('tabCli').onclick = () => { dirTab = 'clientes'; pintarDir(); };
+$('tabProv').onclick = () => { dirTab = 'proveedores'; pintarDir(); };
+$('buscarDir').oninput = pintarDir;
+$('nuevoDir').onclick = () => abrirPersona(dirTab, null, null);
+$('mProveedores').onclick = () => abrirDir('proveedores');
+$('xClientes').onclick = () => $('dClientes').close();
+
+let personaCtx = null;
+function abrirPersona(tipo, id, alGuardar) {
+  const reg = id ? (tipo === 'clientes' ? V.clientes[id] : P[id]) : null;
+  personaCtx = {tipo, id, alGuardar};
+  $('formP').reset();
+  $('tPersona').textContent = (reg ? 'Editar ' : 'Nuevo ') + (tipo === 'clientes' ? 'cliente' : 'proveedor');
+  if (reg) { $('pNombre').value = reg.nombre; $('pTel').value = reg.telefono || ''; $('pDoc').value = reg.doc || ''; $('pNota').value = reg.nota || ''; }
+  $('borrarP').hidden = !reg;
+  $('dPersona').show(); $('pNombre').focus();
+}
+$('formP').onsubmit = e => {
+  e.preventDefault();
+  const {tipo, id, alGuardar} = personaCtx;
+  const nom = mayus($('pNombre').value.trim());
+  if (!nom) return;
+  const lista = tipo === 'clientes' ? Object.values(V.clientes) : Object.values(P);
+  if (lista.some(x => x.id !== id && limpio(x.nombre) === limpio(nom))) return alert('Ya existe uno con ese nombre.');
+  const nid = id || nuevoId(tipo === 'clientes' ? 'c' : 'p');
+  const reg = {id: nid, nombre: nom, telefono: $('pTel').value.trim(), doc: $('pDoc').value.trim(), nota: $('pNota').value.trim()};
+  const ok = tipo === 'clientes' ? persistirV({...V, clientes: {...V.clientes, [nid]: reg}}) : persistirP({...P, [nid]: reg});
+  if (!ok) return;
+  $('dPersona').close(); pintarDir();
+  if (tipo === 'clientes') llenarClientes($('clienteV').value);
+  if (alGuardar) alGuardar(nid, reg);
+};
+$('cancelarP').onclick = $('xPersona').onclick = () => $('dPersona').close();
+$('borrarP').onclick = () => {
+  const {tipo, id} = personaCtx;
+  if (!id) return;
+  if (tipo === 'clientes') {
+    if (V.movs.some(m => m.cliente === id) || V.ventas.some(v => v.cliente === id))
+      return alert('Este cliente tiene ventas o fiados registrados, por eso no se puede eliminar.');
+    if (!confirm('¿Eliminar este cliente?')) return;
+    const c = {...V.clientes}; delete c[id];
+    if (!persistirV({...V, clientes: c})) return;
+    llenarClientes($('clienteV').value);
+  } else {
+    if (!confirm('¿Eliminar este proveedor? El historial de surtidos no se borra.')) return;
+    const n = {...P}; delete n[id];
+    if (!persistirP(n)) return;
+  }
+  $('dPersona').close(); pintarDir();
+};
+
 /* Nombre del negocio (fondo) */
 const KN = 'nombreNegocio';
 function aplicarNombre() {
@@ -1390,7 +1578,7 @@ document.querySelectorAll('.mb').forEach(b => b.onclick = e => {
 document.addEventListener('click', cerrarMenus);
 /* Ventanas: varias a la vez, se arrastran por la barra de título */
 let zTop = 10;
-const REF = {dCaja: () => pintarCaja(), dClientes: () => pintarClientes(), dHistS: () => pintarHistS(),
+const REF = {dCaja: () => pintarCaja(), dClientes: () => pintarDir(), dHistS: () => pintarHistS(),
              dVentas: () => pintarVentas(), winConsulta: () => pintar()};
 function pintarTareas() {
   const abiertos = [...document.querySelectorAll('dialog[open]')];
@@ -1468,6 +1656,269 @@ new MutationObserver(() => {
 
 pintarEsperas();
 pintar();
+
+/* ---------- Nube (Firebase): los mismos datos en varios equipos ---------- */
+const KNUBE = 'nubeMinimercado', KCOLA = 'nubeCola';
+const NC0 = {cfg: null, negocio: 'principal', email: '', activa: false};
+let NC = {...NC0};
+try { const g = JSON.parse(localStorage.getItem(KNUBE)); if (g) NC = {...NC0, ...g}; } catch (e) {}
+const guardarNC = () => { try { localStorage.setItem(KNUBE, JSON.stringify(NC)); } catch (e) {} };
+let cola = [];
+try { const g = JSON.parse(localStorage.getItem(KCOLA)); if (Array.isArray(g)) cola = g; } catch (e) {}
+const guardarCola = () => { try { localStorage.setItem(KCOLA, JSON.stringify(cola)); } catch (e) {} };
+let fs = null, fauth = null, subs = [], aplicando = false, nubeListo = false, nubeCargada = {}, nubePend = {}, avisoPermiso = false;
+const COLS_NUBE = ['productos', 'clientes', 'proveedores', 'ventas', 'movs', 'devs', 'surtidos', 'cierres'];
+const baseNube = () => `minimercados/${NC.negocio}/`;
+const eid = s => encodeURIComponent(String(s)).replace(/\./g, '%2E');
+const limp = o => JSON.parse(JSON.stringify(o));
+const docVenta = v => v.doc || 'v' + v.id;
+
+function estadoNube(txt, cls) {
+  const e = $('nubeEst'); if (!e) return;
+  e.textContent = txt; e.className = 'nest ' + (cls || '');
+  e.hidden = !txt;
+  if ($('nubeMsg')) $('nubeMsg').textContent = txt;
+}
+function estadoActual() {
+  if (!NC.activa) return estadoNube('');
+  if (!navigator.onLine) return estadoNube('☁ Sin internet: se guarda aquí y se envía después', 'aviso');
+  if (!nubeListo) return estadoNube('☁ Conectando…', '');
+  estadoNube(Object.values(nubePend).some(Boolean) ? '☁ Enviando…' : '☁ Sincronizado ✔', 'ok');
+}
+window.addEventListener('online', () => { estadoActual(); if (NC.activa && !nubeListo) arrancarNube(); });
+window.addEventListener('offline', estadoActual);
+
+function errorNube(err) {
+  const c = err && err.code || '';
+  if (c === 'permission-denied') {
+    estadoNube('☁ ✖ Sin permiso: revise las reglas de Firestore', 'mal');
+    if (!avisoPermiso) { avisoPermiso = true; alert('La nube no dejó guardar: faltan permisos. Revise las reglas de Firestore (ventana de Sincronización).'); }
+  } else estadoNube('☁ ✖ ' + (err && err.message || 'Error de la nube'), 'mal');
+}
+
+function cargarScript(u) {
+  return new Promise((ok, no) => {
+    if (document.querySelector(`script[data-fb="${u}"]`)) return ok();
+    const s = document.createElement('script'); s.src = u; s.dataset.fb = u;
+    s.onload = ok; s.onerror = () => no(new Error('No se pudo cargar la nube (revise su internet).'));
+    document.head.append(s);
+  });
+}
+async function cargarFirebase() {
+  if (window.firebase && firebase.firestore && firebase.auth) return;
+  const b = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  await cargarScript(b + 'firebase-app-compat.js');
+  await Promise.all([cargarScript(b + 'firebase-auth-compat.js'), cargarScript(b + 'firebase-firestore-compat.js')]);
+}
+async function iniciarFirebase(login) {
+  await cargarFirebase();
+  const app = firebase.apps.find(a => a.name === 'minimercado') || firebase.initializeApp(NC.cfg, 'minimercado');
+  fauth = firebase.auth(app); fs = firebase.firestore(app);
+  try { await fs.enablePersistence({synchronizeTabs: true}); } catch (e) {}
+  if (login) await fauth.signInWithEmailAndPassword(login.email, login.clave);
+  else if (!fauth.currentUser) await new Promise(r => { const u = fauth.onAuthStateChanged(() => { u(); r(); }); });
+  if (!fauth.currentUser) throw Object.assign(new Error('Inicie sesión de nuevo en la ventana de Sincronización.'), {code: 'sin-sesion'});
+}
+
+/* --- envío --- */
+function volcar(ops) {
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = fs.batch();
+    ops.slice(i, i + 400).forEach(o => {
+      const ref = fs.doc(baseNube() + o.p);
+      if (o.del) { b.delete(ref); return; }
+      const d = {...o.d};
+      if (o.inc) for (const k in o.inc) d[k] = firebase.firestore.FieldValue.increment(o.inc[k]);
+      b.set(ref, d, o.merge ? {merge: true} : undefined);
+    });
+    b.commit().catch(errorNube);
+  }
+}
+function enviar(ops) {
+  if (!ops.length) return;
+  if (!nubeListo) { cola.push(...ops); guardarCola(); return; }
+  volcar(ops);
+}
+function difLista(col, ant, nuevo, idf, ops) {
+  const m = new Map((ant || []).map(x => [idf(x), x]));
+  const vistos = new Set();
+  (nuevo || []).forEach(n => {
+    const id = idf(n); vistos.add(id);
+    const a = m.get(id);
+    if (a === n) return;
+    if (a && JSON.stringify(a) === JSON.stringify(n)) return;
+    ops.push({p: `${col}/${eid(id)}`, d: limp(n.doc || col !== 'ventas' ? n : {...n, doc: id})});
+  });
+  m.forEach((a, id) => { if (!vistos.has(id)) ops.push({p: `${col}/${eid(id)}`, del: true}); });
+}
+function difMapa(col, ant, nuevo, ops) {
+  ant = ant || {}; nuevo = nuevo || {};
+  for (const k in nuevo) {
+    if (nuevo[k] === ant[k]) continue;
+    if (ant[k] && JSON.stringify(ant[k]) === JSON.stringify(nuevo[k])) continue;
+    ops.push({p: `${col}/${eid(k)}`, d: limp(nuevo[k])});
+  }
+  for (const k in ant) if (!(k in nuevo)) ops.push({p: `${col}/${eid(k)}`, del: true});
+}
+function difProductos(ant, nuevo, ops) {
+  for (const k in nuevo) {
+    const n = nuevo[k], a = ant[k];
+    if (n === a) continue;
+    const p = 'productos/' + eid(k);
+    if (!a) { ops.push({p, d: limp(n)}); continue; }
+    const d = {codigo: k}, inc = {}; let ch = false;
+    for (const f of CAMPOS.slice(1)) {
+      if (f === 'cantidad') { const dl = (Number(n.cantidad) || 0) - (Number(a.cantidad) || 0); if (dl) { inc.cantidad = dl; ch = true; } }
+      else if (String(n[f] ?? '') !== String(a[f] ?? '')) { d[f] = n[f] ?? ''; ch = true; }
+    }
+    if (ch) ops.push({p, d, inc, merge: true});
+  }
+  for (const k in ant) if (!(k in nuevo)) ops.push({p: 'productos/' + eid(k), del: true});
+}
+function opsDe(tipo, ant, nuevo) {
+  const ops = [];
+  if (tipo === 'db') difProductos(ant || {}, nuevo, ops);
+  else if (tipo === 'P') difMapa('proveedores', ant, nuevo, ops);
+  else if (tipo === 'S') difLista('surtidos', ant, nuevo, x => String(x.id), ops);
+  else if (tipo === 'V') {
+    ant = ant || {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}};
+    difLista('ventas', ant.ventas, nuevo.ventas, docVenta, ops);
+    difMapa('clientes', ant.clientes, nuevo.clientes, ops);
+    difLista('movs', ant.movs, nuevo.movs, x => String(x.id), ops);
+    difLista('devs', ant.devs, nuevo.devs, x => String(x.id), ops);
+    difLista('cierres', ant.caja.cierres, nuevo.caja.cierres, x => String(x.id), ops);
+    if (JSON.stringify(ant.caja.abierta) !== JSON.stringify(nuevo.caja.abierta))
+      ops.push({p: 'meta/caja', d: {abierta: limp(nuevo.caja.abierta), ts: Date.now()}});
+  }
+  return ops;
+}
+nubeHook = (tipo, ant, nuevo) => {
+  if (aplicando || !NC.activa) return;
+  try { enviar(opsDe(tipo, ant, nuevo)); } catch (e) { errorNube(e); }
+};
+
+/* --- recepción --- */
+const porFecha = (campo) => (a, b) => String(a[campo] || '').localeCompare(String(b[campo] || ''));
+function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function reconstruir(col, docs) {
+  if (col === 'productos') { const n = {}; docs.forEach(p => { if (p.codigo !== undefined) n[p.codigo] = p; }); db = n; guardarLocal(KEY, n); return; }
+  if (col === 'proveedores') { const n = {}; docs.forEach(p => n[p.id] = p); P = n; guardarLocal(KP, n); return; }
+  if (col === 'surtidos') { Surt = docs.sort(porFecha('fecha')); guardarLocal(KS, Surt); return; }
+  const n = {...V, caja: {...V.caja}};
+  if (col === 'clientes') { n.clientes = {}; docs.forEach(c => n.clientes[c.id] = c); }
+  else if (col === 'ventas') { n.ventas = docs.sort((a, b) => (a.id - b.id) || porFecha('fecha')(a, b)); n.consec = Math.max(V.consec, ...n.ventas.map(v => Number(v.id) + 1), 1); }
+  else if (col === 'movs') n.movs = docs.sort(porFecha('fecha'));
+  else if (col === 'devs') n.devs = docs.sort(porFecha('fecha'));
+  else if (col === 'cierres') n.caja.cierres = docs.sort(porFecha('cerrada'));
+  V = n; guardarLocal(KV, V);
+}
+function refrescarTodo() {
+  try {
+    pintar();
+    Object.entries(REF).forEach(([id, f]) => { const d = $(id); if (d && d.open) f(); });
+    if ($('dVenta') && $('dVenta').open) { const s = $('clienteV').value; llenarClientes(s); }
+    if (typeof pintarTareas === 'function') pintarTareas();
+  } catch (e) {}
+}
+function alSnap(col, snap) {
+  nubePend[col] = snap.metadata.hasPendingWrites;
+  if (snap.empty && snap.metadata.fromCache && !nubeCargada[col]) return;   // caché vacía: todavía no habló el servidor
+  nubeCargada[col] = true;
+  aplicando = true;
+  try { reconstruir(col, snap.docs.map(d => d.data())); } finally { aplicando = false; }
+  refrescarTodo(); estadoActual();
+}
+function alCaja(d) {
+  nubePend.caja = d.metadata.hasPendingWrites;
+  if (!d.exists && d.metadata.fromCache && !nubeCargada.caja) return;
+  nubeCargada.caja = true;
+  const ab = d.exists ? (d.data().abierta || null) : null;
+  aplicando = true;
+  try { V = {...V, caja: {...V.caja, abierta: ab}}; guardarLocal(KV, V); } finally { aplicando = false; }
+  refrescarTodo(); estadoActual();
+}
+function escuchar() {
+  subs.forEach(u => { try { u(); } catch (e) {} }); subs = []; nubeCargada = {}; nubePend = {};
+  COLS_NUBE.forEach(c => subs.push(fs.collection(baseNube() + c).onSnapshot(s => alSnap(c, s), errorNube)));
+  subs.push(fs.doc(baseNube() + 'meta/caja').onSnapshot(alCaja, errorNube));
+}
+
+/* --- conectar / desconectar --- */
+function leerConfig(txt) {
+  const cfg = {};
+  ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
+    const m = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`).exec(txt);
+    if (m) cfg[k] = m[1];
+  });
+  return cfg.apiKey && cfg.projectId && cfg.appId ? cfg : null;
+}
+async function nubeVacia() {
+  for (const c of COLS_NUBE) { const s = await fs.collection(baseNube() + c).limit(1).get(); if (!s.empty) return false; }
+  return true;
+}
+function subirTodo() {
+  const ops = [...opsDe('db', {}, db), ...opsDe('P', {}, P), ...opsDe('S', [], Surt), ...opsDe('V', null, V)];
+  ops.push({p: 'meta/caja', d: {abierta: limp(V.caja.abierta), ts: Date.now()}});
+  volcar(ops);
+}
+async function arrancarNube() {
+  try {
+    estadoNube('☁ Conectando…');
+    await iniciarFirebase(null);
+    nubeListo = true;
+    if (cola.length) { const c = cola; cola = []; guardarCola(); volcar(c); }
+    escuchar(); estadoActual();
+  } catch (e) { nubeListo = false; if (e.code === 'sin-sesion') { NC.activa = false; guardarNC(); } estadoNube('☁ ✖ ' + e.message, 'mal'); }
+}
+const MENSAJES_AUTH = {'auth/invalid-credential': 'Correo o clave incorrectos.', 'auth/wrong-password': 'Correo o clave incorrectos.', 'auth/user-not-found': 'Ese correo no existe en Firebase. Créelo en Authentication → Usuarios.',
+  'auth/invalid-email': 'El correo no es válido.', 'auth/operation-not-allowed': 'Falta activar "Correo y contraseña" en Firebase → Authentication → Método de acceso.', 'auth/network-request-failed': 'No hay conexión a internet.', 'auth/too-many-requests': 'Demasiados intentos. Espere unos minutos.'};
+async function conectarNube() {
+  const cfg = leerConfig($('nubeCfg').value) || NC.cfg;
+  const negocio = ($('nubeNeg').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'principal');
+  const email = $('nubeMail').value.trim(), clave = $('nubeClave').value;
+  if (!cfg) return alert('Pegue la configuración de Firebase (apiKey, projectId, appId…).');
+  if (!email || !clave) return alert('Escriba el correo y la clave.');
+  $('nubeConectar').disabled = true; $('nubeMsg').textContent = 'Conectando…';
+  try {
+    if (NC.activa && NC.negocio !== negocio) await desconectarNube(true);
+    NC = {...NC, cfg, negocio, email};
+    await iniciarFirebase({email, clave});
+    const vacia = await nubeVacia();
+    const hayLocal = Object.keys(db).length || V.ventas.length || Surt.length || Object.keys(P).length || Object.keys(V.clientes).length;
+    if (vacia) {
+      if (hayLocal && !confirm(`La nube está vacía. Se subirán los datos de ESTE equipo (${Object.keys(db).length} productos, ${V.ventas.length} ventas). ¿Continuar?`)) { await fauth.signOut(); return; }
+    } else if (hayLocal && !confirm('La nube YA tiene datos. Si sigue, los datos de ESTE equipo se reemplazan por los de la nube.\n\nSi tiene algo importante aquí, cancele y haga antes una copia (⚙ Más → Guardar copia COMPLETA).\n\n¿Reemplazar lo de este equipo?')) { await fauth.signOut(); return; }
+    cola = []; guardarCola();
+    nubeListo = true; NC.activa = true; guardarNC();
+    if (vacia) subirTodo();
+    escuchar(); estadoActual();
+    $('nubeClave').value = '';
+    pintarNube();
+  } catch (e) {
+    NC.activa = false; nubeListo = false;
+    $('nubeMsg').textContent = '✖ ' + (MENSAJES_AUTH[e.code] || e.message || 'No se pudo conectar.');
+  } finally { $('nubeConectar').disabled = false; }
+}
+async function desconectarNube(silencio) {
+  if (!silencio && !confirm('Este equipo dejará de sincronizar. Sus datos locales se conservan. ¿Desconectar?')) return;
+  subs.forEach(u => { try { u(); } catch (e) {} }); subs = [];
+  try { if (fauth) await fauth.signOut(); } catch (e) {}
+  NC.activa = false; nubeListo = false; cola = []; guardarCola(); guardarNC();
+  estadoNube(''); pintarNube();
+}
+function pintarNube() {
+  $('nubeNeg').value = NC.negocio; $('nubeMail').value = NC.email || '';
+  $('nubeDesc').hidden = !NC.activa;
+  $('nubeConectar').textContent = NC.activa ? 'Reconectar' : 'Conectar';
+  if (NC.activa) estadoActual(); else $('nubeMsg').textContent = 'Sin conexión con la nube.';
+}
+$('mNube').onclick = () => { pintarNube(); $('dNube').show(); };
+$('xNube').onclick = () => $('dNube').close();
+$('nubeEst').onclick = () => $('mNube').click();
+$('nubeConectar').onclick = conectarNube;
+$('nubeDesc').onclick = () => desconectarNube(false);
+if (NC.activa && NC.cfg) arrancarNube();
+
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

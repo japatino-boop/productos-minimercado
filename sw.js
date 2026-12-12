@@ -1,8 +1,9 @@
 // Cambie este número cada vez que suba una versión nueva de la app
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'minimercado-' + VERSION;
 const BASE = ['./', './index.html', './manifest.json', './icono-192.png', './icono-512.png',
-  'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'];
+  'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -14,7 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin && !url.hostname.endsWith('unpkg.com')) return;
+  if (url.origin !== location.origin && !url.hostname.endsWith('unpkg.com') && !url.hostname.endsWith('gstatic.com')) return;
   e.respondWith(
     fetch(e.request).then(r => {
       if (r && (r.ok || r.type === 'opaque')) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
