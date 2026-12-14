@@ -66,7 +66,7 @@ dialog .cuerpo label{display:block;margin-top:9px;font-weight:600}
 .gran{background:#e9f6ee;border:1px solid #9fcfb2;border-radius:4px;padding:10px;margin-top:10px;font-size:16px;font-weight:700;min-height:70px}
 .rec{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rec li{padding:4px 0;border-bottom:1px solid #e3e8ef}
-@media(max-width:600px){#tcli td:last-child{white-space:normal}#tcli .peq{margin:2px 2px 2px 0}#tcli table.prov th:nth-child(3),#tcli table.prov td:nth-child(3){display:none}dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 100px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(5),#tConsulta td:nth-child(5){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
+@media(max-width:600px){#tcli td:last-child{white-space:normal}#tcli .peq{margin:2px 2px 2px 0}#tcli table.prov th:nth-child(3),#tcli table.prov td:nth-child(3){display:none}dialog .tres{grid-template-columns:1fr}.menubar{flex-wrap:nowrap;padding:3px 2px}.dd>button{padding:7px 6px;font-size:13px;white-space:nowrap}dialog{top:46px;max-height:calc(100vh - 100px)}table{min-width:0;font-size:12px}th,td{padding:5px 4px}#tConsulta th:nth-child(6),#tConsulta td:nth-child(6),#tConsulta th:nth-child(8),#tConsulta td:nth-child(8){display:none}#carro th:nth-child(1),#carro td:nth-child(1){display:none}.win{margin:8px 6px}.cuerpo{padding:8px}}
 dialog.ancho{width:min(900px,calc(100vw - 20px))}
 input[type=radio]{width:auto}
 .pagos label{display:inline-block;margin:8px 18px 0 0;font-weight:600}
@@ -127,31 +127,46 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   <div class="dd">
     <button type="button" class="mb">🛒 Ventas ▾</button>
     <div class="ddc" hidden>
-      <button type="button" id="mVenta">Factura POS (venta)</button>
+      <button type="button" id="mVenta">Factura POS</button>
       <button type="button" id="mVentas">Ventas y devoluciones</button>
       <button type="button" id="mClientes">Clientes y fiados</button>
-      <button type="button" id="mCaja">Caja</button>
+      <button type="button" id="mCaja" data-k="C">Caja</button>
     </div>
   </div>
   <div class="dd">
     <button type="button" class="mb">📦 Inventario ▾</button>
     <div class="ddc" hidden>
       <button type="button" id="mConsulta">Consulta de inventario</button>
-      <button type="button" id="mNuevo">Nuevo artículo</button>
-      <button type="button" id="mSurtido">Ingresar surtido (factura de proveedor)</button>
+      <button type="button" id="mProductos">Productos</button>
+      <button type="button" id="mClasif">Categorías y clasificación</button>
+      <button type="button" id="mBodegas">Bodegas y ubicaciones</button>
+      <button type="button" id="mConteo">Toma física de inventario</button>
+      <button type="button" id="mAjustes">Ajustes de inventario</button>
+      <button type="button" id="mMovs">Movimientos de inventario</button>
+      <button type="button" id="mAlertas">Vencimientos y alertas</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button type="button" class="mb">🧾 Compras ▾</button>
+    <div class="ddc" hidden>
+      <button type="button" disabled title="Próximamente">Pedidos a proveedores (pronto)</button>
+      <button type="button" disabled title="Próximamente">Pendientes por recibir (pronto)</button>
+      <button type="button" disabled title="Próximamente">Recepción de mercancía (pronto)</button>
+      <button type="button" id="mSurtido">Registrar compra</button>
+      <button type="button" id="mHistS">Historial de compras</button>
       <button type="button" id="mProveedores">Proveedores</button>
-      <button type="button" id="mHistS">Historial de surtidos</button>
-      <button type="button" id="mConteo">Toma de inventario</button>
+      <button type="button" disabled title="Próximamente">Devoluciones a proveedores (pronto)</button>
+      <button type="button" disabled title="Próximamente">Cuentas por pagar (pronto)</button>
     </div>
   </div>
   <div class="dd">
     <button type="button" class="mb" id="mArchivo">⚙ Más ▾</button>
     <div class="ddc" id="ddc" hidden>
-      <button type="button" id="mNube">☁ Sincronizar con la nube</button>
+      <button type="button" id="mNube">Sincronizar con la nube</button>
       <button type="button" id="mNombre">Nombre del negocio</button>
       <button type="button" id="export">Guardar productos (CSV para Excel)</button>
       <button type="button" id="import">Importar copia de productos</button>
-      <button type="button" id="expFull">Guardar copia COMPLETA (productos, ventas y surtidos)</button>
+      <button type="button" id="expFull">Guardar copia COMPLETA</button>
       <button type="button" id="impFull">Importar copia COMPLETA</button>
     </div>
   </div>
@@ -169,12 +184,13 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
       <button type="button" class="btn" id="scanQ">📷 Escanear</button>
       <button type="button" class="btn" id="mTodos">Listar todos</button>
       <button type="button" class="btn" id="mBajos">⚠ Stock bajo</button>
+      <label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0"><input type="checkbox" id="verInact" style="width:auto"> Desactivados</label>
     </div>
     <div id="readerQ"></div>
     <div id="fichaQ" class="ficha" hidden></div>
     <div class="tabla">
       <table id="tConsulta">
-        <thead><tr><th>Categoría</th><th>Código</th><th>Producto</th><th class="n">Cant.</th><th class="n">Costo</th><th class="n">Venta</th></tr></thead>
+        <thead><tr><th>Categoría</th><th>Código</th><th>Producto</th><th class="n">Cant.</th><th class="n">Mín.</th><th class="n">Costo</th><th class="n">Venta</th><th>Ubicación</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -189,23 +205,40 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   <form class="cuerpo" id="form">
     <button type="button" class="btn" id="scanA">📷 Escanear código</button>
     <div id="readerA"></div>
-    <label for="codigo">Código de barras</label>
-    <input id="codigo" required autocomplete="off" inputmode="numeric">
-    <label for="tipo">Tipo de producto (categoría)</label>
-    <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba para buscar">
-    <div id="opciones" hidden></div>
+    <div class="dos">
+      <div><label for="codigo">Código de barras</label><input id="codigo" required autocomplete="off" inputmode="numeric"></div>
+      <div><label for="x_ref">Referencia</label><input id="x_ref" autocomplete="off" placeholder="Opcional"></div>
+    </div>
+    <div class="dos">
+      <div><label for="tipo">Categoría</label>
+        <input id="tipo" required autocomplete="off" placeholder="Toque para ver la lista o escriba">
+        <div id="opciones" hidden></div></div>
+      <div><label for="x_sub">Subcategoría</label><input id="x_sub" list="dlSub" autocomplete="off" placeholder="Opcional"><datalist id="dlSub"></datalist></div>
+    </div>
     <div class="dos">
       <div><label for="marca">Nombre del producto</label><input id="marca" required></div>
       <div><label for="peso">Peso o contenido</label><input id="peso" placeholder="Ej: 500 g, 1 L"></div>
     </div>
     <div class="dos">
+      <div><label for="x_brand">Marca</label><input id="x_brand" list="dlMarca" autocomplete="off" placeholder="Opcional"><datalist id="dlMarca"></datalist></div>
+      <div><label for="x_unidad">Unidad de medida</label><select id="x_unidad"></select></div>
+    </div>
+    <div class="dos">
+      <div><label for="x_grupo">Grupo</label><input id="x_grupo" list="dlGrupo" autocomplete="off" placeholder="Opcional"><datalist id="dlGrupo"></datalist></div>
+      <div><label for="x_ubic">Ubicación</label><select id="x_ubic"></select></div>
+    </div>
+    <div class="dos">
       <div><label for="cantidad">Cantidad en inventario</label><input id="cantidad" type="number" min="0" step="any" placeholder="0"></div>
       <div><label for="compra">Precio de compra ($)</label><input id="compra" type="number" min="0" step="any" placeholder="Opcional"></div>
     </div>
-    <label for="valor">Precio de venta ($)</label>
-    <input id="valor" type="number" min="0" step="any" required>
-    <label for="minimo">Stock mínimo (avisar cuando quede esta cantidad o menos)</label>
-    <input id="minimo" type="number" min="0" step="any" placeholder="Opcional">
+    <div class="dos">
+      <div><label for="valor">Precio de venta ($)</label><input id="valor" type="number" min="0" step="any" required></div>
+      <div><label for="minimo">Stock mínimo (alerta)</label><input id="minimo" type="number" min="0" step="any" placeholder="Opcional"></div>
+    </div>
+    <div class="dos">
+      <div><label for="x_vence">Fecha de vencimiento</label><input id="x_vence" type="date"></div>
+      <div><label for="x_estado">Estado</label><select id="x_estado"><option value="ACTIVO">ACTIVO</option><option value="INACTIVO">DESACTIVADO</option></select></div>
+    </div>
     <p id="ganancia" class="aviso"></p>
     <div class="acciones">
       <button class="btn pri">Guardar</button>
@@ -215,23 +248,135 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   </form>
 </dialog>
 
-<!-- Toma de inventario -->
-<dialog id="dConteo">
-  <div class="titulo"><span>📋 Toma de inventario</span><button type="button" class="cerrar" id="xConteo" aria-label="Cerrar">✕</button></div>
+<!-- Toma física de inventario -->
+<dialog id="dConteo" class="ancho">
+  <div class="titulo"><span>📋 Toma física de inventario</span><button type="button" class="cerrar" id="xConteo" aria-label="Cerrar">✕</button></div>
   <div class="cuerpo">
-    <p style="margin:0">Cada código que escanee suma unidades a ese producto. Si el código no existe, le pide crear el artículo.</p>
+    <p style="margin:0">Cuente la mercancía escaneando cada producto. El conteo <b>no cambia el inventario</b> hasta que toque <b>Aplicar diferencias</b>.</p>
     <button type="button" class="btn" id="scanC" style="margin-top:8px">📷 Escanear con la cámara</button>
     <div id="readerC"></div>
-    <label for="codigoC" style="display:block;margin-top:9px;font-weight:600">Código (o escanee con lector y Enter)</label>
-    <input id="codigoC" autocomplete="off" inputmode="numeric">
-    <label for="paso" style="display:block;margin-top:9px;font-weight:600">Unidades que suma cada lectura</label>
-    <input id="paso" type="number" min="1" step="1" value="1">
-    <div class="gran" id="resC" aria-live="polite">Esperando lectura…</div>
-    <ul class="rec" id="rec"></ul>
-    <div class="acciones">
-      <button type="button" class="btn" id="deshacer">↩ Deshacer última</button>
-      <button type="button" class="btn pel" id="reiniciar">Poner todas las cantidades en 0</button>
+    <div class="dos">
+      <div><label for="codigoC">Código (o lector y Enter)</label><input id="codigoC" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="paso">Unidades por lectura</label><input id="paso" type="number" min="1" step="1" value="1"></div>
     </div>
+    <div class="gran" id="resC" aria-live="polite">Esperando lectura…</div>
+    <div id="listaC"></div>
+    <div class="pie" id="resumenC"></div>
+    <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="cuentoTodo" style="width:auto"> Fue un conteo completo: los productos que no conté quedan en 0</label>
+    <div class="acciones">
+      <button type="button" class="btn pri" id="aplicarC">Aplicar diferencias</button>
+      <button type="button" class="btn" id="deshacer">↩ Deshacer última lectura</button>
+      <button type="button" class="btn pel" id="descartarC">Descartar conteo</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Productos -->
+<dialog id="dProductos" class="ancho">
+  <div class="titulo"><span>🏷 Productos</span><button type="button" class="cerrar" id="xProductos" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <input id="buscarProd" type="search" placeholder="Buscar: código, referencia, nombre, marca o categoría" autocomplete="off" style="flex:1 1 220px">
+      <label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0"><input type="checkbox" id="verInactP" style="width:auto"> Ver desactivados</label>
+      <button type="button" class="btn pri" id="nuevoProd">+ Nuevo producto</button>
+    </div>
+    <div id="listaProd"></div>
+    <div class="pie" id="pieProd"></div>
+  </div>
+</dialog>
+
+<!-- Categorías y clasificación -->
+<dialog id="dClasif" class="ancho">
+  <div class="titulo"><span>🗂 Categorías y clasificación</span><button type="button" class="cerrar" id="xClasif" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <button type="button" class="tab" id="tab_categorias">Categorías</button>
+      <button type="button" class="tab" id="tab_marcas">Marcas</button>
+      <button type="button" class="tab" id="tab_unidades">Unidades de medida</button>
+      <button type="button" class="tab" id="tab_grupos">Grupos</button>
+    </div>
+    <div class="barra" style="margin-top:8px">
+      <input id="clasNuevo" placeholder="Nombre nuevo" autocomplete="off" style="flex:1 1 200px">
+      <button type="button" class="btn pri" id="clasAgregar">+ Agregar</button>
+    </div>
+    <div id="clasLista"></div>
+  </div>
+</dialog>
+
+<!-- Bodegas y ubicaciones -->
+<dialog id="dBodegas" class="ancho">
+  <div class="titulo"><span>🏬 Bodegas y ubicaciones</span><button type="button" class="cerrar" id="xBodegas" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <p class="aviso" style="margin-top:0">Cada producto tiene una ubicación (en el formulario de Productos). Cree aquí las bodegas y los lugares donde guarda la mercancía.</p>
+    <div class="barra">
+      <input id="bodNueva" placeholder="Nueva bodega o depósito" autocomplete="off" style="flex:1 1 200px">
+      <button type="button" class="btn pri" id="bodAgregar">+ Agregar bodega</button>
+    </div>
+    <div id="bodLista"></div>
+  </div>
+</dialog>
+
+<!-- Ajustes de inventario -->
+<dialog id="dAjustes" class="ancho">
+  <div class="titulo"><span>🛠 Ajustes de inventario</span><button type="button" class="cerrar" id="xAjustes" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <input id="ajBus" placeholder="Código de barras o nombre del producto" autocomplete="off" style="flex:1 1 220px">
+      <button type="button" class="btn" id="scanAj">📷 Escanear</button>
+    </div>
+    <div id="ajSug" class="sug" hidden></div>
+    <div id="readerAj"></div>
+    <div id="ajFicha" class="ficha" style="margin-top:8px"></div>
+    <div id="ajForm" hidden>
+      <div class="dos">
+        <div><label for="ajMotivo">Motivo</label>
+          <select id="ajMotivo"><option>PÉRDIDA</option><option>DAÑO</option><option>VENCIMIENTO</option><option>FALTANTE</option><option>SOBRANTE</option><option>ERROR DE REGISTRO</option></select></div>
+        <div><label for="ajModo">Qué hacer</label>
+          <select id="ajModo"><option value="restar">Restar unidades</option><option value="sumar">Sumar unidades</option><option value="exacta">Dejar en esta cantidad exacta</option></select></div>
+      </div>
+      <div class="dos">
+        <div><label for="ajCant">Cantidad</label><input id="ajCant" type="number" min="0" step="any"></div>
+        <div><label for="ajObs">Observación (opcional)</label><input id="ajObs" autocomplete="off"></div>
+      </div>
+      <p id="ajPrev" class="aviso"></p>
+      <div class="acciones"><button type="button" class="btn pri" id="ajGuardar">Registrar ajuste</button></div>
+    </div>
+    <h4 style="margin:14px 0 4px">Últimos ajustes</h4>
+    <div id="ajRec"></div>
+  </div>
+</dialog>
+
+<!-- Movimientos de inventario -->
+<dialog id="dMovs" class="ancho">
+  <div class="titulo"><span>📜 Movimientos de inventario</span><button type="button" class="cerrar" id="xMovs" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <input id="mvBus" type="search" placeholder="Producto o código" autocomplete="off" style="flex:1 1 160px">
+      <select id="mvTipo" style="width:auto"></select>
+      <input id="mvDesde" type="date" style="width:auto" aria-label="Desde">
+      <input id="mvHasta" type="date" style="width:auto" aria-label="Hasta">
+    </div>
+    <div id="mvLista"></div>
+    <div class="pie" id="mvPie"></div>
+  </div>
+</dialog>
+
+<!-- Vencimientos y alertas -->
+<dialog id="dAlertas" class="ancho">
+  <div class="titulo"><span>⚠ Vencimientos y alertas</span><button type="button" class="cerrar" id="xAlertas" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="barra">
+      <button type="button" class="tab" id="al_porvencer">Por vencer</button>
+      <button type="button" class="tab" id="al_vencidos">Vencidos</button>
+      <button type="button" class="tab" id="al_bajo">Stock bajo</button>
+      <button type="button" class="tab" id="al_agotados">Agotados</button>
+    </div>
+    <div class="barra" id="alDiasBox" style="margin-top:8px">
+      <label for="alDias" style="margin:0;font-weight:600">Avisar con</label>
+      <select id="alDias" style="width:auto"><option value="7">7 días</option><option value="15">15 días</option><option value="30" selected>30 días</option><option value="60">60 días</option></select>
+      <span>de anticipación</span>
+    </div>
+    <div id="alLista"></div>
   </div>
 </dialog>
 
@@ -419,8 +564,11 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 <script>
 const $ = id => document.getElementById(id);
 var nubeHook = null;
-const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor','minimo'];
-const stockBajo = p => String(p.minimo ?? '') !== '' && (Number(p.cantidad) || 0) <= Number(p.minimo);
+const CAMPOS = ['codigo','tipo','marca','peso','cantidad','compra','valor','minimo','ref','sub','brand','unidad','grupo','ubic','vence','estado'];
+const EXTRA_ID = ['ref','sub','brand','unidad','grupo','ubic','vence','estado'];
+const idCampo = c => EXTRA_ID.includes(c) ? 'x_' + c : c;
+const esActivo = p => p.estado !== 'INACTIVO';
+const stockBajo = p => esActivo(p) && String(p.minimo ?? '') !== '' && (Number(p.cantidad) || 0) <= Number(p.minimo);
 let soloBajos = false;
 const KEY = 'productosMinimercado';
 let db = {};
@@ -430,8 +578,37 @@ const limpio = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
 Object.values(db).forEach(p => ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c])));
 
-function persistir(nueva) {
-  try { localStorage.setItem(KEY, JSON.stringify(nueva)); const ant = db; db = nueva; if (nubeHook) nubeHook('db', ant, nueva); return true; }
+/* Movimientos de inventario: cada cambio de cantidad deja una línea */
+const KM = 'movimientosInvMinimercado', MAX_MOV = 3000;
+let Mov = [];
+try { const g = JSON.parse(localStorage.getItem(KM)); if (Array.isArray(g)) Mov = g; } catch (e) {}
+let seqMov = 0;
+const idMov = () => 'mv' + Date.now() + '-' + (seqMov++) + Math.floor(Math.random() * 100);
+function registrarMovs(arr) {
+  if (!arr.length) return;
+  Mov = [...Mov, ...arr].slice(-MAX_MOV);
+  try { localStorage.setItem(KM, JSON.stringify(Mov)); } catch (e) {}
+  if (nubeHook) nubeHook('M', null, arr);
+}
+function movimientosDe(ant, nuevo, ctx) {
+  const ahora = new Date().toISOString(), dia = new Date().toLocaleDateString('sv-SE'), out = [];
+  for (const k in nuevo) {
+    const n = nuevo[k], a = ant[k];
+    if (n === a) continue;
+    const antes = a ? Number(a.cantidad) || 0 : 0, despues = Number(n.cantidad) || 0, cant = despues - antes;
+    if (!cant) continue;
+    out.push({id: idMov(), fecha: ahora, dia, codigo: k, nombre: nombre(n), tipo: ctx.tipo || (a ? 'AJUSTE' : 'INICIAL'),
+      cant, antes, despues, costo: Number(n.compra) || 0, motivo: ctx.motivo || '', ref: ctx.ref || '', obs: ctx.obs || ''});
+  }
+  registrarMovs(out);
+}
+function persistir(nueva, ctx) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(nueva)); const ant = db; db = nueva;
+    if (!(ctx && ctx.sinMov)) movimientosDe(ant, nueva, ctx || {});
+    if (nubeHook) nubeHook('db', ant, nueva);
+    return true;
+  }
   catch (e) { $('msg').textContent = 'No se pudo guardar en este navegador.'; return false; }
 }
 function el(tag, texto, clase) {
@@ -451,6 +628,7 @@ function pintar() {
   const todos = Object.values(db).sort((a, b) => (a.tipo + a.marca + a.peso).localeCompare(b.tipo + b.marca + b.peso, 'es'));
   const bajos = todos.filter(stockBajo);
   let lista = q ? todos.filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)) : todos;
+  if (!$('verInact').checked) lista = lista.filter(esActivo);
   if (soloBajos) lista = lista.filter(stockBajo);
   $('mBajos').textContent = '⚠ Stock bajo' + (bajos.length ? ` (${bajos.length})` : '');
   $('mBajos').style.fontWeight = soloBajos ? '700' : '';
@@ -458,22 +636,27 @@ function pintar() {
   const filas = lista.map(p => {
     const tr = document.createElement('tr');
     tr.onclick = () => abrirArticulo(p.codigo);
-    if (stockBajo(p)) { tr.style.color = '#a11d1d'; tr.style.fontWeight = '600'; tr.title = `Stock bajo (mínimo ${p.minimo})`; }
+    if (!esActivo(p)) { tr.style.opacity = '.5'; tr.title = 'Producto desactivado'; }
+    else if (stockBajo(p)) { tr.style.color = '#a11d1d'; tr.style.fontWeight = '600'; tr.title = `Stock bajo (mínimo ${p.minimo})`; }
     const c = (t, n) => { const td = el('td', t, n ? 'n' : ''); tr.append(td); };
     c(p.tipo); c(p.codigo); c([p.marca, p.peso].filter(Boolean).join(' ')); c((stockBajo(p) ? '⚠ ' : '') + (Number(p.cantidad) || 0), 1);
-    c(p.compra ? pesos(p.compra) : '', 1); c(pesos(p.valor), 1);
+    c(p.minimo ?? '', 1); c(p.compra ? pesos(p.compra) : '', 1); c(pesos(p.valor), 1); c(p.ubic || '');
     return tr;
   });
   if (!filas.length) {
     const tr = document.createElement('tr'); const td = el('td', soloBajos ? 'No hay productos con stock bajo.' : todos.length ? 'Sin resultados.' : 'Aún no hay productos. Toque "Nuevo artículo".');
-    td.colSpan = 6; tr.append(td); filas.push(tr);
+    td.colSpan = 8; tr.append(td); filas.push(tr);
   }
   $('tbody').replaceChildren(...filas);
-  const u = todos.reduce((s, p) => s + (Number(p.cantidad) || 0), 0);
-  const costo = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.compra) || 0), 0);
-  const venta = todos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.valor) || 0), 0);
-  $('pie').textContent = `${todos.length} productos${q ? ` (mostrando ${lista.length})` : ''} · ${u} unidades · Inventario a costo ${pesos(costo)} · a venta ${pesos(venta)}`;
+  const act = todos.filter(esActivo);
+  const u = act.reduce((s, p) => s + (Number(p.cantidad) || 0), 0);
+  const costo = act.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.compra) || 0), 0);
+  const venta = act.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.valor) || 0), 0);
+  $('pie').textContent = `${act.length} productos${q ? ` (mostrando ${lista.length})` : ''} · ${u} unidades · Inventario a costo ${pesos(costo)} · a venta ${pesos(venta)}`;
+  refrescarBadge();
+  if ($('dProductos') && $('dProductos').open) pintarProductos();
 }
+$('verInact').onchange = () => pintar();
 $('mBajos').onclick = () => { soloBajos = !soloBajos; $('fichaQ').hidden = true; pintar(); };
 $('buscar').oninput = () => { $('fichaQ').hidden = true; pintar(); };
 function consultarCodigo(t) {
@@ -484,7 +667,7 @@ function consultarCodigo(t) {
     const e = el('button', 'Editar artículo'); e.type = 'button'; e.className = 'btn'; e.style.marginTop = '8px'; e.onclick = () => abrirArticulo(p.codigo);
     f.className = 'ficha';
     f.replaceChildren(el('h4', nombre(p)),
-      el('div', `Código ${p.codigo} · En inventario: ${Number(p.cantidad) || 0} unidades` + (stockBajo(p) ? ` · ⚠ STOCK BAJO (mínimo ${p.minimo})` : '')),
+      el('div', `Código ${p.codigo} · En inventario: ${Number(p.cantidad) || 0} unidades` + (p.ubic ? ` · ${p.ubic}` : '') + (stockBajo(p) ? ` · ⚠ STOCK BAJO (mínimo ${p.minimo})` : '')),
       el('div', `Precio de venta ${pesos(v)}` + (c ? ` · Costo ${pesos(c)} · Ganancia ${pesos(v - c)}` : '')), e);
     f.hidden = false; $('buscar').value = ''; pintar(); pitar(true);
     return true;
@@ -553,9 +736,40 @@ const TIPOS = ['Aceites y grasas','Aguas','Arepas y masas','Arroz','Aseo del hog
   'Galletas','Gaseosas','Granos','Harinas','Helados','Huevos','Jugos y refrescos','Lácteos','Licores','Mascotas',
   'Mecato y snacks','Panadería','Papel higiénico y servilletas','Papelería','Pastas','Sal','Salsas y aderezos',
   'Sopas y caldos','Verduras y tubérculos','Otros'];
+
+/* ---------- Catálogos: categorías, marcas, unidades, grupos y bodegas ---------- */
+const KC = 'catalogosMinimercado';
+const UNIDADES0 = ['UNIDAD','PAQUETE','CAJA','CANASTA','BOTELLA','LATA','BOLSA','SIXPACK','DOCENA','KILO','GRAMO','LIBRA','LITRO','MILILITRO'];
+const CAT0 = () => ({categorias: TIPOS.map(t => ({nombre: mayus(t), subs: []})), marcas: [], unidades: [...UNIDADES0], grupos: [], bodegas: [{nombre: 'PRINCIPAL', ubicaciones: []}]});
+let CAT = CAT0();
+try {
+  const g = JSON.parse(localStorage.getItem(KC));
+  if (g && Array.isArray(g.categorias)) CAT = {...CAT, ...g};
+} catch (e) {}
+(function sembrarCategorias() {
+  const nombres = new Set(CAT.categorias.map(c => c.nombre));
+  Object.values(db).forEach(p => { if (p.tipo && !nombres.has(p.tipo)) { CAT.categorias.push({nombre: p.tipo, subs: []}); nombres.add(p.tipo); } });
+})();
+function persistirC(n) {
+  try { localStorage.setItem(KC, JSON.stringify(n)); const ant = CAT; CAT = n; if (nubeHook) nubeHook('C', ant, n); return true; }
+  catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
+}
+const nombresCat = () => CAT.categorias.map(c => c.nombre).sort((a, b) => a.localeCompare(b, 'es'));
+const subsDe = t => ((CAT.categorias.find(c => c.nombre === t) || {}).subs || []).slice().sort((a, b) => a.localeCompare(b, 'es'));
+const ubicaciones = () => CAT.bodegas.flatMap(b => [b.nombre, ...b.ubicaciones.map(u => `${b.nombre} · ${u}`)]);
+// agrega a los catálogos lo que el producto trae y todavía no existe
+function asegurarCatalogos(p) {
+  const n = JSON.parse(JSON.stringify(CAT)); let cambio = false;
+  let c = n.categorias.find(x => x.nombre === p.tipo);
+  if (p.tipo && !c) { c = {nombre: p.tipo, subs: []}; n.categorias.push(c); cambio = true; }
+  if (c && p.sub && !c.subs.includes(p.sub)) { c.subs.push(p.sub); cambio = true; }
+  if (p.brand && !n.marcas.includes(p.brand)) { n.marcas.push(p.brand); cambio = true; }
+  if (p.grupo && !n.grupos.includes(p.grupo)) { n.grupos.push(p.grupo); cambio = true; }
+  if (cambio) persistirC(n);
+}
+
 function mostrarTipos(filtro) {
-  const todos = [...new Set([...TIPOS.map(mayus), ...Object.values(db).map(p => p.tipo)])]
-    .sort((a, b) => a.localeCompare(b, 'es'));
+  const todos = nombresCat();
   const hallados = todos.filter(t => limpio(t).includes(limpio(filtro)));
   const items = hallados.map(t => boton(t, () => { $('tipo').value = t; $('opciones').hidden = true; }));
   if (!hallados.length) items.push(boton(`Usar "${filtro}" como tipo nuevo`, () => $('opciones').hidden = true));
@@ -579,11 +793,22 @@ function verGanancia() {
 }
 $('compra').oninput = $('valor').oninput = verGanancia;
 
+function llenarListasArticulo() {
+  const op = (arr, vacio) => [new Option(vacio, ''), ...arr.map(t => new Option(t, t))];
+  $('x_unidad').replaceChildren(...op(CAT.unidades, '— elija —'));
+  $('x_ubic').replaceChildren(...op(ubicaciones(), '— sin ubicación —'));
+  $('dlMarca').replaceChildren(...CAT.marcas.map(t => new Option(t)));
+  $('dlGrupo').replaceChildren(...CAT.grupos.map(t => new Option(t)));
+  $('dlSub').replaceChildren(...subsDe(mayus($('tipo').value.trim())).map(t => new Option(t)));
+}
+$('tipo').addEventListener('input', () => $('dlSub').replaceChildren(...subsDe(mayus($('tipo').value.trim())).map(t => new Option(t))));
 function llenar(codigo, p) {
   $('form').reset();
   $('cantidad').readOnly = false;
   $('codigo').value = codigo || '';
-  if (p) CAMPOS.slice(1).forEach(c => $(c).value = p[c] ?? '');
+  llenarListasArticulo();
+  if (p) CAMPOS.slice(1).forEach(c => $(idCampo(c)).value = p[c] ?? '');
+  if (!$('x_estado').value) $('x_estado').value = 'ACTIVO';
   editando = p ? codigo : null;
   $('codigo').readOnly = !!p;
   $('borrar').hidden = !p;
@@ -600,7 +825,6 @@ function abrirArticulo(codigo, codigoNuevo, continuo) {
   if (!$('dArt').open) $('dArt').show();
   if (!codigo && codigoNuevo) $('tipo').focus(); else if (!codigo) $('codigo').focus();
 }
-$('mNuevo').onclick = () => abrirArticulo(null, null, true);
 $('cancelar').onclick = $('xArt').onclick = () => $('dArt').close();
 $('dArt').addEventListener('close', pararSiEs);
 $('dArt').addEventListener('close', () => { pendienteSurtido = null; $('cantidad').readOnly = false; });
@@ -618,15 +842,18 @@ $('codigo').addEventListener('keydown', e => {
 $('form').onsubmit = e => {
   e.preventDefault();
   const p = {};
-  CAMPOS.forEach(c => p[c] = $(c).value.trim());
-  ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
+  CAMPOS.forEach(c => p[c] = $(idCampo(c)).value.trim());
+  ['tipo','marca','peso','ref','sub','brand','grupo'].forEach(c => p[c] = mayus(p[c]));
+  p.estado = p.estado === 'INACTIVO' ? 'INACTIVO' : 'ACTIVO';
   p.cantidad = Number(p.cantidad) || 0;
   if (p.minimo !== '') p.minimo = Math.max(0, Number(p.minimo) || 0);
   if (!p.codigo) return;
   const previo = db[p.codigo];
   if (previo && editando !== p.codigo &&
       !confirm(`Este código ya existe: ${nombre(previo)}, ${pesos(previo.valor)}. ¿Desea reemplazarlo?`)) return;
-  if (persistir({...db, [p.codigo]: p})) {
+  const ctxP = previo ? {tipo: 'AJUSTE', motivo: 'Edición del producto'} : {tipo: 'INICIAL', motivo: 'Producto nuevo'};
+  asegurarCatalogos(p);
+  if (persistir({...db, [p.codigo]: p}, ctxP)) {
     const eraNuevo = !editando;
     const venia = pendienteSurtido === p.codigo; pendienteSurtido = null;
     $('fichaQ').hidden = true;
@@ -641,56 +868,6 @@ $('borrar').onclick = () => {
   if (!editando || !confirm('¿Eliminar este artículo?')) return;
   const n = {...db}; delete n[editando];
   if (persistir(n)) { $('dArt').close(); pintar(); $('msg').textContent = 'Artículo eliminado.'; }
-};
-
-/* ---------- Toma de inventario ---------- */
-let recientes = [];
-function pintarRecientes() {
-  $('rec').replaceChildren(...recientes.slice(0, 8).map(r => {
-    const p = db[r.codigo];
-    return el('li', `${p ? nombre(p) : r.codigo}: ${r.antes} → ${r.despues}`);
-  }));
-}
-function registrar(codigo) {
-  codigo = codigo.trim();
-  if (!codigo) return;
-  const p = db[codigo];
-  if (!p) {
-    pitar(false);
-    $('resC').textContent = `Producto nuevo (${codigo}). Complete los datos.`;
-    abrirArticulo(null, codigo);
-    return;
-  }
-  const paso = Math.max(1, parseInt($('paso').value) || 1);
-  const antes = Number(p.cantidad) || 0;
-  if (!persistir({...db, [codigo]: {...p, cantidad: antes + paso}})) return;
-  recientes.unshift({codigo, antes, despues: antes + paso});
-  pitar(true);
-  $('resC').textContent = `${nombre(p)} — cantidad: ${antes + paso}`;
-  pintarRecientes(); pintar();
-}
-$('mConteo').onclick = () => { $('dConteo').show(); $('codigoC').focus(); };
-$('xConteo').onclick = () => $('dConteo').close();
-$('dConteo').addEventListener('close', pararSiEs);
-$('scanC').onclick = () => escanear('readerC', $('scanC'), registrar);
-$('codigoC').addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  registrar($('codigoC').value); $('codigoC').value = '';
-});
-$('deshacer').onclick = () => {
-  const r = recientes.shift();
-  if (!r || !db[r.codigo]) return;
-  if (persistir({...db, [r.codigo]: {...db[r.codigo], cantidad: r.antes}})) {
-    $('resC').textContent = `Deshecho: ${nombre(db[r.codigo])} vuelve a ${r.antes}`;
-    pintarRecientes(); pintar();
-  }
-};
-$('reiniciar').onclick = () => {
-  if (!confirm('Esto pone en 0 la cantidad de TODOS los productos para empezar un conteo nuevo. Guarde antes una copia de seguridad. ¿Continuar?')) return;
-  const n = {};
-  Object.values(db).forEach(p => n[p.codigo] = {...p, cantidad: 0});
-  if (persistir(n)) { recientes = []; pintarRecientes(); pintar(); $('resC').textContent = 'Cantidades en 0. Puede empezar el conteo.'; }
 };
 
 /* ---------- Copia de seguridad ---------- */
@@ -744,7 +921,9 @@ $('archivo').onchange = async () => {
     filas.filter(x => x.some(v => v.trim())).forEach(x => {
       const p = {};
       CAMPOS.forEach(c => p[c] = (col.includes(c) ? (x[col.indexOf(c)] ?? '') : '').trim().replace(/^'(?=[=+\-@])/, ''));
-      ['tipo','marca','peso'].forEach(c => p[c] = mayus(p[c]));
+      CAMPOS.forEach(c => { if (!col.includes(c) && db[p.codigo] && c !== 'codigo') p[c] = db[p.codigo][c] ?? ''; });
+      ['tipo','marca','peso','ref','sub','brand','grupo'].forEach(c => p[c] = mayus(p[c]));
+      p.estado = p.estado === 'INACTIVO' ? 'INACTIVO' : 'ACTIVO';
       const numero = n => n !== '' && Number(n) >= 0;
       if (!p.codigo || /^\d+([.,]\d+)?E\+\d+$/i.test(p.codigo) || !numero(p.valor) ||
           (p.compra && !numero(p.compra)) || (p.cantidad && !numero(p.cantidad))) omitidos++;
@@ -755,7 +934,7 @@ $('archivo').onchange = async () => {
     let texto2;
     if (!total) texto2 = 'El archivo no tiene productos válidos.';
     else if (confirm(`Se importarán ${total} productos (${repetidos} reemplazan a los que ya existen). Filas omitidas: ${omitidos}. ¿Continuar?`)
-             && persistir({...db, ...nuevos})) { pintar(); texto2 = `Importados ${total} productos ✔`; }
+             && (Object.values(nuevos).forEach(asegurarCatalogos), persistir({...db, ...nuevos}, {motivo: 'Importación CSV'}))) { pintar(); texto2 = `Importados ${total} productos ✔`; }
     else texto2 = 'Importación cancelada.';
     $('msg').textContent = texto2; alert(texto2);
   } catch (e) {
@@ -912,6 +1091,7 @@ function pintarCarrito() {
 function agregar(codigo) {
   const p = db[codigo];
   if (!p) return false;
+  if (!esActivo(p)) { alert(`${nombre(p)} está desactivado. Actívelo en Inventario → Productos.`); pitar(false); return false; }
   const q = Number($('cantV').value);
   const cant = q > 0 ? q : 1;
   let l = carrito.find(x => x.codigo === codigo);
@@ -926,7 +1106,7 @@ function agregar(codigo) {
 function sugerir() {
   const q = limpio($('busV').value);
   if (q.length < 2) { $('sugV').hidden = true; return []; }
-  const hall = Object.values(db).filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
+  const hall = Object.values(db).filter(p => esActivo(p) && limpio([p.codigo, p.ref, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
   $('sugV').replaceChildren(...hall.map(p => boton(
     `${nombre(p)} · ${pesos(p.valor)} · en inventario: ${Number(p.cantidad) || 0}`,
     () => { agregar(p.codigo); $('busV').value = ''; $('sugV').hidden = true; $('busV').focus(); })));
@@ -1043,7 +1223,7 @@ $('vender').onclick = () => {
   const nd = {...db};
   carrito.forEach(l => { const p = nd[l.codigo]; if (p) nd[l.codigo] = {...p, cantidad: (Number(p.cantidad) || 0) - l.cant}; });
   if (!persistirV(nV)) return;
-  if (!persistir(nd)) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
+  if (!persistir(nd, {tipo: 'VENTA', ref: 'Venta N° ' + venta.id})) alert('La venta se guardó, pero no se pudo descontar el inventario. Revise las cantidades.');
   $('resV').textContent = `Venta N° ${venta.id} registrada ✔ Total ${pesos(total)}` + (pago === 'EFECTIVO' ? ` · Cambio ${pesos(vuelto)}` : ` · Fiado a ${V.clientes[cliente]?.nombre || ''}`);
   cerrarEspera(); llenarClientes(esperas[activa].cliente); pintar(); pitar(true);
   const avisos = carrito0.map(l => nd[l.codigo]).filter(p => p && stockBajo(p))
@@ -1123,7 +1303,7 @@ function devolver(v, entradas) {
   const nd = {...db};
   items.forEach(i => { if (nd[i.codigo]) nd[i.codigo] = {...nd[i.codigo], cantidad: (Number(nd[i.codigo].cantidad) || 0) + i.cant}; });
   if (!persistirV(nV)) return;
-  persistir(nd); pintar(); detalleVenta(v.id);
+  persistir(nd, {tipo: 'DEVOLUCION', motivo: 'Devolución de cliente', ref: 'Venta N° ' + v.id}); pintar(); detalleVenta(v.id);
   $('msg').textContent = 'Devolución registrada ✔ ' + pesos(valor);
 }
 $('mVentas').onclick = () => { $('diaV').value = hoy(); pintarVentas(); $('dVentas').show(); };
@@ -1195,7 +1375,7 @@ $('xCaja').onclick = () => $('dCaja').close();
 
 /* Copia completa (productos + ventas) */
 $('expFull').onclick = () => {
-  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V, surtidos: Surt, proveedores: P};
+  const data = {tipo: 'inventario-completo', version: 1, fecha: new Date().toISOString(), productos: db, ventas: V, surtidos: Surt, proveedores: P, catalogos: CAT, movimientos: Mov};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
   a.download = `copia-completa-${hoy()}.json`; a.click();
@@ -1211,7 +1391,10 @@ $('archivoJ').onchange = async () => {
     const vv = {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}, consec: 1, ...d.ventas};
     if (!Array.isArray(vv.ventas) || !Array.isArray(vv.movs) || !Array.isArray(vv.devs)) throw new Error('formato');
     if (!confirm(`Esto REEMPLAZA todos los productos y ventas actuales por los de la copia (${Object.keys(d.productos).length} productos, ${vv.ventas.length} ventas).` + (NC.activa ? '\n\n⚠ La sincronización está activa: también se reemplazan los datos en la NUBE y en los demás equipos.' : '') + ' ¿Continuar?')) return;
-    if (persistir(d.productos) && persistirV(vv) && persistirS(Array.isArray(d.surtidos) ? d.surtidos : []) && persistirP(d.proveedores && typeof d.proveedores === 'object' ? d.proveedores : {})) { pintar(); alert('Copia completa importada ✔'); }
+    if (persistir(d.productos, {sinMov: true}) && persistirV(vv) && persistirS(Array.isArray(d.surtidos) ? d.surtidos : []) && persistirP(d.proveedores && typeof d.proveedores === 'object' ? d.proveedores : {})
+        && persistirC(d.catalogos && Array.isArray(d.catalogos.categorias) ? {...CAT0(), ...d.catalogos} : CAT0())) {
+      Mov = Array.isArray(d.movimientos) ? d.movimientos.slice(-MAX_MOV) : [];
+      try { localStorage.setItem(KM, JSON.stringify(Mov)); } catch (e) {} pintar(); alert('Copia completa importada ✔'); }
   } catch (e) { alert('No se pudo leer la copia completa.'); }
 };
 
@@ -1295,6 +1478,7 @@ function pintarSurtido() {
 function agregarSurtido(codigo) {
   const p = db[codigo];
   if (!p) return false;
+  if (!esActivo(p)) { alert(`${nombre(p)} está desactivado. Actívelo en Inventario → Productos.`); return false; }
   const q = Number($('cantS').value);
   const cant = q > 0 ? q : 1;
   const l = B.lineas.find(x => x.codigo === codigo);
@@ -1308,7 +1492,7 @@ function nuevoDesdeSurtido(codigo) { pendienteSurtido = codigo; abrirArticulo(nu
 function sugerirS() {
   const q = limpio($('busS').value);
   if (q.length < 2) { $('sugS').hidden = true; return []; }
-  const hall = Object.values(db).filter(p => limpio([p.codigo, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
+  const hall = Object.values(db).filter(p => esActivo(p) && limpio([p.codigo, p.ref, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
   $('sugS').replaceChildren(...hall.map(p => boton(
     `${nombre(p)} · compra ${pesos(p.compra)} · venta ${pesos(p.valor)}`,
     () => { agregarSurtido(p.codigo); $('busS').value = ''; $('sugS').hidden = true; $('busS').focus(); })));
@@ -1378,7 +1562,7 @@ $('guardarS').onclick = () => {
   const reg = {id: nuevoId('s'), fecha: new Date().toISOString(), dia: hoy(), diaFactura: B.fecha || hoy(),
     proveedor, factura: B.factura.trim(), items, total};
   if (!persistirS([...Surt, reg])) return;
-  if (!persistir(nd)) alert('El surtido se guardó, pero no se pudo actualizar el inventario. Revise las cantidades.');
+  if (!persistir(nd, {tipo: 'COMPRA', motivo: proveedor, ref: 'Factura ' + (B.factura.trim() || 's/n')})) alert('El surtido se guardó, pero no se pudo actualizar el inventario. Revise las cantidades.');
   agregarProveedorSiNuevo(proveedor);
   B = borradorVacio(); guardarBorrador();
   $('dSurtido').close(); pintar();
@@ -1417,7 +1601,7 @@ function anularSurtido(id) {
     nd[i.codigo] = q;
   }
   if (!persistirS(Surt.map(x => x.id === id ? {...x, anulado: new Date().toISOString()} : x))) return;
-  if (!persistir(nd)) alert('Se marcó como anulado, pero no se pudo actualizar el inventario.');
+  if (!persistir(nd, {tipo: 'ANULACION', motivo: 'Compra anulada: ' + s.proveedor, ref: 'Factura ' + (s.factura || 's/n')})) alert('Se marcó como anulado, pero no se pudo actualizar el inventario.');
   pintar(); pintarHistS(); verSurtido(id);
   $('msg').textContent = 'Surtido anulado ✔ El inventario quedó como estaba antes.';
 }
@@ -1579,7 +1763,8 @@ document.addEventListener('click', cerrarMenus);
 /* Ventanas: varias a la vez, se arrastran por la barra de título */
 let zTop = 10;
 const REF = {dCaja: () => pintarCaja(), dClientes: () => pintarDir(), dHistS: () => pintarHistS(),
-             dVentas: () => pintarVentas(), winConsulta: () => pintar()};
+             dVentas: () => pintarVentas(), winConsulta: () => pintar(), dProductos: () => pintarProductos(), dClasif: () => pintarClasif(),
+             dBodegas: () => pintarBodegas(), dMovs: () => pintarMovs(), dAlertas: () => pintarAlertas(), dConteo: () => pintarConteo()};
 function pintarTareas() {
   const abiertos = [...document.querySelectorAll('dialog[open]')];
   const z = d => Number(d.style.zIndex) || 0;
@@ -1654,6 +1839,470 @@ new MutationObserver(() => {
   clearTimeout(g._t); g._t = setTimeout(() => g.hidden = true, 3000);
 }).observe($('msg'), {childList: true, characterData: true, subtree: true});
 
+/* ---------- Módulo Inventario (fase 1) ---------- */
+const MOV_TIPOS = {VENTA: 'Venta', DEVOLUCION: 'Devolución de cliente', COMPRA: 'Compra', ANULACION: 'Anulación de compra', AJUSTE: 'Ajuste', TOMA: 'Toma física', INICIAL: 'Saldo inicial'};
+const fmtFecha = iso => new Date(iso).toLocaleDateString('es-CO') + ' ' + horaDe(iso);
+const diasHasta = f => { if (!f) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((new Date(f + 'T00:00:00') - h) / 86400000); };
+const usos = (campo, valor, extra) => Object.values(db).filter(p => p[campo] === valor && (!extra || extra(p))).length;
+const nombreLibre = (txt, lista, actual) => {
+  const v = mayus((txt || '').trim());
+  if (!v) return '';
+  if (lista.some(x => x === v && x !== actual)) { alert(`Ya existe "${v}".`); return ''; }
+  return v;
+};
+const clonarCAT = () => JSON.parse(JSON.stringify(CAT));
+// cambia un campo en todos los productos que lo usan (no es un movimiento de stock)
+function cambiarEnProductos(filtro, cambio) {
+  const nd = {...db}; let n = 0;
+  Object.values(db).forEach(p => { if (filtro(p)) { nd[p.codigo] = {...p, ...cambio(p)}; n++; } });
+  if (n) persistir(nd, {sinMov: true});
+}
+
+/* Productos */
+function pintarProductos() {
+  const q = limpio($('buscarProd').value), ver = $('verInactP').checked;
+  const todos = Object.values(db).filter(p => ver || esActivo(p)).sort((a, b) => nombre(a).localeCompare(nombre(b), 'es'));
+  const lista = q ? todos.filter(p => limpio([p.codigo, p.ref, p.tipo, p.sub, p.marca, p.brand, p.peso, p.grupo].join(' ')).includes(q)) : todos;
+  const filas = lista.slice(0, 150).map(p => {
+    const acc = el('span');
+    acc.append(btn('Editar', () => abrirArticulo(p.codigo), 'peq'), ' ',
+      btn(esActivo(p) ? 'Desactivar' : 'Activar', () => alternarEstado(p.codigo), 'peq'));
+    return [p.codigo, nombre(p) + (p.brand ? ` · ${p.brand}` : ''), p.tipo + (p.sub ? ` / ${p.sub}` : ''), esActivo(p) ? 'Activo' : 'Desactivado', acc];
+  });
+  $('listaProd').replaceChildren(tabla(['Código', 'Producto', 'Categoría', 'Estado', ''], filas));
+  $('pieProd').textContent = `${lista.length} productos` + (lista.length > 150 ? ' · se muestran los primeros 150, use el buscador' : '');
+}
+function alternarEstado(c) {
+  const p = db[c]; if (!p) return;
+  const nuevo = esActivo(p) ? 'INACTIVO' : 'ACTIVO';
+  if (nuevo === 'INACTIVO' && !confirm(`¿Desactivar ${nombre(p)}?\nYa no saldrá en ventas ni compras, pero conserva su historial.`)) return;
+  if (persistir({...db, [c]: {...p, estado: nuevo}}, {sinMov: true})) { pintar(); $('msg').textContent = nuevo === 'INACTIVO' ? 'Producto desactivado.' : 'Producto activado.'; }
+}
+$('mProductos').onclick = () => { $('buscarProd').value = ''; pintarProductos(); $('dProductos').show(); $('buscarProd').focus(); };
+$('xProductos').onclick = () => $('dProductos').close();
+$('buscarProd').oninput = $('verInactP').onchange = pintarProductos;
+$('nuevoProd').onclick = () => abrirArticulo(null, null, true);
+
+/* Categorías y clasificación */
+let clasTab = 'categorias';
+const CLAS = {categorias: 'tipo', marcas: 'brand', unidades: 'unidad', grupos: 'grupo'};
+const ordenar = a => a.slice().sort((x, y) => x.localeCompare(y, 'es'));
+function pintarClasif() {
+  Object.keys(CLAS).forEach(t => $('tab_' + t).className = 'tab' + (clasTab === t ? ' act' : ''));
+  const cont = document.createElement('div');
+  const fila = () => { const d = el('div'); d.style.cssText = 'padding:6px 0;border-bottom:1px solid #d5dbe5'; return d; };
+  if (clasTab === 'categorias') {
+    CAT.categorias.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach(c => {
+      const d = fila();
+      d.append(el('b', c.nombre), el('span', `  (${usos('tipo', c.nombre)} productos)  `),
+        btn('Renombrar', () => renombrarClas('categorias', c.nombre), 'peq'), ' ',
+        btn('+ Subcategoría', () => agregarSub(c.nombre), 'peq'), ' ',
+        btn('Eliminar', () => eliminarClas('categorias', c.nombre), 'peq pel'));
+      if (c.subs.length) {
+        const sl = el('div'); sl.style.cssText = 'margin:5px 0 0 18px;display:flex;flex-wrap:wrap;gap:6px';
+        ordenar(c.subs).forEach(s => {
+          const chip = el('span'); chip.style.cssText = 'background:#e6ebf2;border:1px solid #b6c2d4;border-radius:12px;padding:2px 4px 2px 10px;white-space:nowrap';
+          chip.append(`${s} (${usos('sub', s, p => p.tipo === c.nombre)}) `, btn('✎', () => renombrarSub(c.nombre, s), 'peq'), btn('✕', () => eliminarSub(c.nombre, s), 'peq pel'));
+          sl.append(chip);
+        });
+        d.append(sl);
+      }
+      cont.append(d);
+    });
+  } else {
+    ordenar(CAT[clasTab]).forEach(v => {
+      const d = fila();
+      d.append(el('b', v), el('span', `  (${usos(CLAS[clasTab], v)} productos)  `),
+        btn('Renombrar', () => renombrarClas(clasTab, v), 'peq'), ' ', btn('Eliminar', () => eliminarClas(clasTab, v), 'peq pel'));
+      cont.append(d);
+    });
+    if (!CAT[clasTab].length) cont.append(el('p', 'Todavía no hay registros. Agregue el primero arriba.', 'aviso'));
+  }
+  $('clasLista').replaceChildren(cont);
+}
+function agregarClasif() {
+  const lista = clasTab === 'categorias' ? CAT.categorias.map(c => c.nombre) : CAT[clasTab];
+  const v = nombreLibre($('clasNuevo').value, lista);
+  if (!v) return;
+  const n = clonarCAT();
+  if (clasTab === 'categorias') n.categorias.push({nombre: v, subs: []}); else n[clasTab].push(v);
+  if (persistirC(n)) { $('clasNuevo').value = ''; pintarClasif(); $('clasNuevo').focus(); }
+}
+function renombrarClas(tipo, viejo) {
+  const lista = tipo === 'categorias' ? CAT.categorias.map(c => c.nombre) : CAT[tipo];
+  const v = nombreLibre(prompt('Nuevo nombre:', viejo), lista, viejo);
+  if (!v || v === viejo) return;
+  const n = clonarCAT();
+  if (tipo === 'categorias') n.categorias.find(c => c.nombre === viejo).nombre = v;
+  else n[tipo] = n[tipo].map(x => x === viejo ? v : x);
+  if (!persistirC(n)) return;
+  const campo = CLAS[tipo];
+  cambiarEnProductos(p => p[campo] === viejo, () => ({[campo]: v}));
+  pintarClasif(); pintar();
+}
+function eliminarClas(tipo, nom) {
+  const u = usos(CLAS[tipo], nom);
+  if (u) return alert(`No se puede eliminar: hay ${u} productos que usan "${nom}". Cámbieles ese dato primero.`);
+  if (!confirm(`¿Eliminar "${nom}"?`)) return;
+  const n = clonarCAT();
+  if (tipo === 'categorias') n.categorias = n.categorias.filter(c => c.nombre !== nom); else n[tipo] = n[tipo].filter(x => x !== nom);
+  if (persistirC(n)) pintarClasif();
+}
+function agregarSub(cat) {
+  const c0 = CAT.categorias.find(c => c.nombre === cat);
+  const v = nombreLibre(prompt(`Subcategoría nueva de ${cat}:`), c0.subs);
+  if (!v) return;
+  const n = clonarCAT(); n.categorias.find(c => c.nombre === cat).subs.push(v);
+  if (persistirC(n)) pintarClasif();
+}
+function renombrarSub(cat, viejo) {
+  const c0 = CAT.categorias.find(c => c.nombre === cat);
+  const v = nombreLibre(prompt('Nuevo nombre:', viejo), c0.subs, viejo);
+  if (!v || v === viejo) return;
+  const n = clonarCAT(); const c = n.categorias.find(x => x.nombre === cat); c.subs = c.subs.map(s => s === viejo ? v : s);
+  if (!persistirC(n)) return;
+  cambiarEnProductos(p => p.tipo === cat && p.sub === viejo, () => ({sub: v}));
+  pintarClasif(); pintar();
+}
+function eliminarSub(cat, s) {
+  const u = usos('sub', s, p => p.tipo === cat);
+  if (u) return alert(`No se puede eliminar: hay ${u} productos con la subcategoría "${s}".`);
+  if (!confirm(`¿Eliminar la subcategoría "${s}"?`)) return;
+  const n = clonarCAT(); const c = n.categorias.find(x => x.nombre === cat); c.subs = c.subs.filter(x => x !== s);
+  if (persistirC(n)) pintarClasif();
+}
+Object.keys(CLAS).forEach(t => $('tab_' + t).onclick = () => { clasTab = t; $('clasNuevo').value = ''; pintarClasif(); });
+$('clasAgregar').onclick = agregarClasif;
+$('clasNuevo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarClasif(); } });
+$('mClasif').onclick = () => { pintarClasif(); $('dClasif').show(); $('clasNuevo').focus(); };
+$('xClasif').onclick = () => $('dClasif').close();
+
+/* Bodegas y ubicaciones */
+const usosBodega = b => Object.values(db).filter(p => p.ubic === b || (p.ubic || '').startsWith(b + ' · ')).length;
+function pintarBodegas() {
+  const cont = document.createElement('div');
+  CAT.bodegas.forEach(b => {
+    const d = el('div'); d.style.cssText = 'padding:7px 0;border-bottom:1px solid #d5dbe5';
+    d.append(el('b', '🏬 ' + b.nombre), el('span', `  (${usosBodega(b.nombre)} productos)  `),
+      btn('Renombrar', () => renombrarBodega(b.nombre), 'peq'), ' ', btn('+ Ubicación', () => agregarUbic(b.nombre), 'peq'), ' ',
+      btn('Eliminar', () => eliminarBodega(b.nombre), 'peq pel'));
+    if (b.ubicaciones.length) {
+      const sl = el('div'); sl.style.cssText = 'margin:5px 0 0 18px;display:flex;flex-wrap:wrap;gap:6px';
+      ordenar(b.ubicaciones).forEach(u => {
+        const chip = el('span'); chip.style.cssText = 'background:#e6ebf2;border:1px solid #b6c2d4;border-radius:12px;padding:2px 4px 2px 10px;white-space:nowrap';
+        chip.append(`${u} (${usos('ubic', b.nombre + ' · ' + u)}) `, btn('✎', () => renombrarUbic(b.nombre, u), 'peq'), btn('✕', () => eliminarUbic(b.nombre, u), 'peq pel'));
+        sl.append(chip);
+      });
+      d.append(sl);
+    }
+    cont.append(d);
+  });
+  $('bodLista').replaceChildren(cont);
+}
+function agregarBodega() {
+  const v = nombreLibre($('bodNueva').value, CAT.bodegas.map(b => b.nombre));
+  if (!v) return;
+  const n = clonarCAT(); n.bodegas.push({nombre: v, ubicaciones: []});
+  if (persistirC(n)) { $('bodNueva').value = ''; pintarBodegas(); }
+}
+function renombrarBodega(viejo) {
+  const v = nombreLibre(prompt('Nuevo nombre de la bodega:', viejo), CAT.bodegas.map(b => b.nombre), viejo);
+  if (!v || v === viejo) return;
+  const n = clonarCAT(); n.bodegas.find(b => b.nombre === viejo).nombre = v;
+  if (!persistirC(n)) return;
+  cambiarEnProductos(p => p.ubic === viejo || (p.ubic || '').startsWith(viejo + ' · '), p => ({ubic: v + p.ubic.slice(viejo.length)}));
+  pintarBodegas(); pintar();
+}
+function eliminarBodega(nom) {
+  if (CAT.bodegas.length < 2) return alert('Debe quedar al menos una bodega.');
+  const u = usosBodega(nom);
+  if (u) return alert(`No se puede eliminar: hay ${u} productos ubicados en "${nom}". Cámbieles la ubicación primero.`);
+  if (!confirm(`¿Eliminar la bodega "${nom}" y sus ubicaciones?`)) return;
+  const n = clonarCAT(); n.bodegas = n.bodegas.filter(b => b.nombre !== nom);
+  if (persistirC(n)) pintarBodegas();
+}
+function agregarUbic(bod) {
+  const b0 = CAT.bodegas.find(b => b.nombre === bod);
+  const v = nombreLibre(prompt(`Ubicación nueva en ${bod} (ej: GÓNDOLA 3, NEVERA, ESTANTE A):`), b0.ubicaciones);
+  if (!v) return;
+  const n = clonarCAT(); n.bodegas.find(b => b.nombre === bod).ubicaciones.push(v);
+  if (persistirC(n)) pintarBodegas();
+}
+function renombrarUbic(bod, viejo) {
+  const b0 = CAT.bodegas.find(b => b.nombre === bod);
+  const v = nombreLibre(prompt('Nuevo nombre:', viejo), b0.ubicaciones, viejo);
+  if (!v || v === viejo) return;
+  const n = clonarCAT(); const b = n.bodegas.find(x => x.nombre === bod); b.ubicaciones = b.ubicaciones.map(u => u === viejo ? v : u);
+  if (!persistirC(n)) return;
+  cambiarEnProductos(p => p.ubic === bod + ' · ' + viejo, () => ({ubic: bod + ' · ' + v}));
+  pintarBodegas(); pintar();
+}
+function eliminarUbic(bod, u) {
+  const k = usos('ubic', bod + ' · ' + u);
+  if (k) return alert(`No se puede eliminar: hay ${k} productos en "${u}".`);
+  if (!confirm(`¿Eliminar la ubicación "${u}"?`)) return;
+  const n = clonarCAT(); const b = n.bodegas.find(x => x.nombre === bod); b.ubicaciones = b.ubicaciones.filter(x => x !== u);
+  if (persistirC(n)) pintarBodegas();
+}
+$('bodAgregar').onclick = agregarBodega;
+$('bodNueva').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarBodega(); } });
+$('mBodegas').onclick = () => { pintarBodegas(); $('dBodegas').show(); $('bodNueva').focus(); };
+$('xBodegas').onclick = () => $('dBodegas').close();
+
+/* Ajustes de inventario */
+let ajSel = null;
+const AJ_MODO = {'PÉRDIDA': 'restar', 'DAÑO': 'restar', 'VENCIMIENTO': 'restar', 'FALTANTE': 'restar', 'SOBRANTE': 'sumar', 'ERROR DE REGISTRO': 'exacta'};
+function nuevaCantAj() {
+  const p = ajSel && db[ajSel]; if (!p || $('ajCant').value === '') return null;
+  const act = Number(p.cantidad) || 0, n = Number($('ajCant').value) || 0, m = $('ajModo').value;
+  return m === 'restar' ? act - n : m === 'sumar' ? act + n : n;
+}
+function prevAj() {
+  const p = ajSel && db[ajSel], nc = nuevaCantAj();
+  if (!p || nc === null) { $('ajPrev').textContent = ''; return; }
+  const act = Number(p.cantidad) || 0;
+  $('ajPrev').textContent = nc < 0 ? '⚠ La cantidad no puede quedar negativa.' : `Quedará en ${nc} (${nc - act >= 0 ? '+' : ''}${nc - act} frente a las ${act} actuales).`;
+  $('ajPrev').style.color = nc < 0 ? '#a11d1d' : '';
+}
+function pintarAj() {
+  const p = ajSel && db[ajSel];
+  $('ajFicha').className = 'ficha';
+  $('ajFicha').replaceChildren(...(p
+    ? [el('h4', nombre(p)), el('div', `Código ${p.codigo} · Existencia en el sistema: ${Number(p.cantidad) || 0}` + (p.ubic ? ` · Ubicación: ${p.ubic}` : ''))]
+    : [el('div', 'Busque o escanee el producto que va a ajustar.')]));
+  $('ajForm').hidden = !p;
+  prevAj();
+  const rec = Mov.filter(m => m.tipo === 'AJUSTE' && m.motivo !== 'Edición del producto' && m.motivo !== 'Importación CSV').slice(-8).reverse()
+    .map(m => [fmtFecha(m.fecha), m.nombre, m.motivo, (m.cant > 0 ? '+' : '') + m.cant, m.obs || '']);
+  $('ajRec').replaceChildren(tabla(['Fecha', 'Producto', 'Motivo', 'Cant.', 'Observación'], rec, [3]));
+}
+function elegirAj(c) {
+  if (!db[c]) return false;
+  ajSel = c; $('ajCant').value = ''; $('ajObs').value = ''; $('ajMotivo').value = 'PÉRDIDA'; $('ajModo').value = 'restar';
+  $('ajSug').hidden = true; pintarAj(); $('ajCant').focus(); return true;
+}
+function sugerirAj() {
+  const q = limpio($('ajBus').value);
+  if (q.length < 2) { $('ajSug').hidden = true; return []; }
+  const hall = Object.values(db).filter(p => limpio([p.codigo, p.ref, p.tipo, p.marca, p.peso].join(' ')).includes(q)).slice(0, 8);
+  $('ajSug').replaceChildren(...hall.map(p => boton(`${nombre(p)} · existencia ${Number(p.cantidad) || 0}`, () => { elegirAj(p.codigo); $('ajBus').value = ''; })));
+  $('ajSug').hidden = !hall.length;
+  return hall;
+}
+$('ajBus').addEventListener('input', sugerirAj);
+$('ajBus').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = $('ajBus').value.trim(); if (!t) return;
+  if (db[t]) { elegirAj(t); pitar(true); $('ajBus').value = ''; return; }
+  const h = sugerirAj();
+  if (h.length === 1) { elegirAj(h[0].codigo); $('ajBus').value = ''; } else if (!h.length) { pitar(false); alert('No existe ese producto.'); }
+});
+$('scanAj').onclick = () => escanear('readerAj', $('scanAj'), async txt => { if (db[txt]) { elegirAj(txt); pitar(true); await parar(); } else pitar(false); });
+$('ajMotivo').onchange = () => { $('ajModo').value = AJ_MODO[$('ajMotivo').value] || 'restar'; prevAj(); };
+$('ajModo').onchange = $('ajCant').oninput = prevAj;
+$('ajGuardar').onclick = () => {
+  const p = ajSel && db[ajSel], nc = nuevaCantAj();
+  if (!p) return;
+  if (nc === null) return alert('Escriba la cantidad.');
+  if (nc < 0) return alert('La cantidad no puede quedar negativa.');
+  if (nc === (Number(p.cantidad) || 0)) return alert('No hay diferencia con la existencia actual.');
+  if (!persistir({...db, [p.codigo]: {...p, cantidad: nc}}, {tipo: 'AJUSTE', motivo: $('ajMotivo').value, obs: $('ajObs').value.trim()})) return;
+  $('msg').textContent = `Ajuste registrado ✔ ${nombre(p)}: ${Number(p.cantidad) || 0} → ${nc}`;
+  pintar(); ajSel = null; $('ajBus').focus(); pintarAj();
+};
+$('mAjustes').onclick = () => { ajSel = null; $('ajBus').value = ''; pintarAj(); $('dAjustes').show(); $('ajBus').focus(); };
+$('xAjustes').onclick = () => $('dAjustes').close();
+$('dAjustes').addEventListener('close', pararSiEs);
+
+/* Movimientos de inventario */
+$('mvTipo').replaceChildren(new Option('Todos los tipos', ''), ...Object.entries(MOV_TIPOS).map(([k, v]) => new Option(v, k)));
+function pintarMovs() {
+  const q = limpio($('mvBus').value), t = $('mvTipo').value, d1 = $('mvDesde').value, d2 = $('mvHasta').value;
+  const lista = Mov.filter(m => (!t || m.tipo === t) && (!d1 || m.dia >= d1) && (!d2 || m.dia <= d2) &&
+    (!q || limpio([m.codigo, m.nombre, m.motivo, m.ref, m.obs].join(' ')).includes(q))).reverse();
+  const filas = lista.slice(0, 300).map(m => {
+    const c = el('b', (m.cant > 0 ? '+' : '') + m.cant); c.style.color = m.cant > 0 ? '#1c5a32' : '#a11d1d';
+    return [fmtFecha(m.fecha), m.nombre, MOV_TIPOS[m.tipo] || m.tipo, c, `${m.antes} → ${m.despues}`, [m.motivo, m.ref, m.obs].filter(Boolean).join(' · ')];
+  });
+  $('mvLista').replaceChildren(tabla(['Fecha', 'Producto', 'Tipo', 'Cant.', 'Antes → después', 'Detalle'], filas, [3]));
+  const ent = suma(lista.filter(m => m.cant > 0), m => m.cant), sal = suma(lista.filter(m => m.cant < 0), m => -m.cant);
+  $('mvPie').textContent = `${lista.length} movimientos · Entradas +${ent} · Salidas −${sal}` + (lista.length > 300 ? ' · se muestran los 300 más recientes' : '') +
+    ` · el historial empieza cuando se activó esta función`;
+}
+$('mvBus').oninput = $('mvTipo').onchange = $('mvDesde').onchange = $('mvHasta').onchange = pintarMovs;
+$('mMovs').onclick = () => { pintarMovs(); $('dMovs').show(); $('mvBus').focus(); };
+$('xMovs').onclick = () => $('dMovs').close();
+
+/* Vencimientos y alertas */
+let alTab = 'porvencer';
+function datosAlertas() {
+  const act = Object.values(db).filter(esActivo), dias = Number($('alDias').value) || 30;
+  const c = p => Number(p.cantidad) || 0;
+  return {
+    porvencer: act.filter(p => p.vence && c(p) > 0 && diasHasta(p.vence) >= 0 && diasHasta(p.vence) <= dias),
+    vencidos: act.filter(p => p.vence && c(p) > 0 && diasHasta(p.vence) < 0),
+    bajo: act.filter(p => stockBajo(p) && c(p) > 0),
+    agotados: act.filter(p => c(p) <= 0)
+  };
+}
+function pintarAlertas() {
+  const d = datosAlertas();
+  const nombres = {porvencer: 'Por vencer', vencidos: 'Vencidos', bajo: 'Stock bajo', agotados: 'Agotados'};
+  Object.keys(nombres).forEach(k => { const b = $('al_' + k); b.className = 'tab' + (alTab === k ? ' act' : ''); b.textContent = `${nombres[k]} (${d[k].length})`; });
+  $('alDiasBox').hidden = alTab !== 'porvencer';
+  const lista = d[alTab].slice().sort((a, b) => alTab === 'agotados' || alTab === 'bajo' ? nombre(a).localeCompare(nombre(b), 'es') : (a.vence || '').localeCompare(b.vence || ''));
+  const filas = lista.map(p => {
+    const dd = diasHasta(p.vence);
+    return [nombre(p), Number(p.cantidad) || 0, p.minimo ?? '', p.vence || '', dd === null ? '' : dd < 0 ? `venció hace ${-dd} d` : `${dd} d`, p.ubic || ''];
+  });
+  $('alLista').replaceChildren(tabla(['Producto', 'Cant.', 'Mín.', 'Vence', 'Faltan', 'Ubicación'], filas, [1, 2]));
+}
+function refrescarBadge() {
+  const b = $('mAlertas'); if (!b) return;
+  const act = Object.values(db).filter(esActivo), c = p => Number(p.cantidad) || 0;
+  const n = act.filter(p => c(p) <= 0 || stockBajo(p) || (p.vence && c(p) > 0 && diasHasta(p.vence) <= 30)).length;
+  b.dataset.badge = n ? ` (${n})` : '';
+  if (typeof etiquetarMenu === 'function') etiquetarMenu(b);
+}
+['porvencer', 'vencidos', 'bajo', 'agotados'].forEach(k => $('al_' + k).onclick = () => { alTab = k; pintarAlertas(); });
+$('alDias').onchange = pintarAlertas;
+$('mAlertas').onclick = () => { pintarAlertas(); $('dAlertas').show(); };
+$('xAlertas').onclick = () => $('dAlertas').close();
+
+/* Toma física de inventario */
+const KT = 'conteoMinimercado';
+let Conteo = {items: {}, orden: []};
+try { const g = JSON.parse(localStorage.getItem(KT)); if (g && g.items && Array.isArray(g.orden)) Conteo = g; } catch (e) {}
+const guardarConteo = () => { try { localStorage.setItem(KT, JSON.stringify(Conteo)); } catch (e) {} };
+let deshacerC = [];
+function pintarConteo() {
+  const filas = Conteo.orden.filter(c => db[c]).map(c => {
+    const p = db[c], sis = Number(p.cantidad) || 0;
+    const dif = el('b'), inp = numInput(Conteo.items[c], v => { Conteo.items[c] = v; guardarConteo(); difC(dif, sis, v); resumenConteo(); }, '80px');
+    difC(dif, sis, Conteo.items[c]);
+    return [nombre(p), sis, inp, dif, btn('✕', () => { delete Conteo.items[c]; Conteo.orden = Conteo.orden.filter(x => x !== c); guardarConteo(); pintarConteo(); }, 'peq pel')];
+  });
+  $('listaC').replaceChildren(tabla(['Producto', 'Sistema', 'Contado', 'Diferencia', ''], filas, [1, 3]));
+  resumenConteo();
+}
+function difC(nodo, sis, cont) {
+  const d = cont - sis;
+  nodo.textContent = (d > 0 ? '+' : '') + d; nodo.style.color = d === 0 ? '#555' : d > 0 ? '#1c5a32' : '#a11d1d';
+}
+function resumenConteo() {
+  const cods = Conteo.orden.filter(c => db[c]);
+  const dif = cods.filter(c => Conteo.items[c] !== (Number(db[c].cantidad) || 0)).length;
+  $('resumenC').textContent = cods.length ? `${cods.length} productos contados · ${dif} con diferencia` : 'Todavía no ha contado ningún producto.';
+}
+function registrar(codigo) {
+  codigo = codigo.trim();
+  if (!codigo) return;
+  const p = db[codigo];
+  if (!p) { pitar(false); $('resC').textContent = `Producto nuevo (${codigo}). Complete los datos.`; abrirArticulo(null, codigo); return; }
+  const paso = Math.max(1, parseInt($('paso').value) || 1);
+  const antes = codigo in Conteo.items ? Conteo.items[codigo] : null;
+  Conteo.items[codigo] = (antes || 0) + paso;
+  Conteo.orden = [codigo, ...Conteo.orden.filter(c => c !== codigo)];
+  deshacerC.unshift({codigo, antes}); guardarConteo();
+  pitar(true);
+  $('resC').textContent = `${nombre(p)} — contado: ${Conteo.items[codigo]} (sistema: ${Number(p.cantidad) || 0})`;
+  pintarConteo();
+}
+$('mConteo').onclick = () => { pintarConteo(); $('dConteo').show(); $('codigoC').focus(); };
+$('xConteo').onclick = () => $('dConteo').close();
+$('dConteo').addEventListener('close', pararSiEs);
+$('scanC').onclick = () => escanear('readerC', $('scanC'), registrar);
+$('codigoC').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  registrar($('codigoC').value); $('codigoC').value = '';
+});
+$('deshacer').onclick = () => {
+  const r = deshacerC.shift(); if (!r) return;
+  if (r.antes === null) { delete Conteo.items[r.codigo]; Conteo.orden = Conteo.orden.filter(c => c !== r.codigo); }
+  else Conteo.items[r.codigo] = r.antes;
+  guardarConteo(); pintarConteo(); $('resC').textContent = 'Última lectura deshecha.';
+};
+$('descartarC').onclick = () => {
+  if (Conteo.orden.length && !confirm('¿Descartar todo el conteo? Las existencias del sistema no cambian.')) return;
+  Conteo = {items: {}, orden: []}; deshacerC = []; guardarConteo(); pintarConteo(); $('resC').textContent = 'Esperando lectura…';
+};
+$('aplicarC').onclick = () => {
+  const cambios = Conteo.orden.filter(c => db[c] && Conteo.items[c] !== (Number(db[c].cantidad) || 0));
+  const sinContar = $('cuentoTodo').checked
+    ? Object.values(db).filter(p => esActivo(p) && !(p.codigo in Conteo.items) && (Number(p.cantidad) || 0) !== 0).map(p => p.codigo) : [];
+  if (!cambios.length && !sinContar.length) return alert('No hay diferencias para aplicar.');
+  if (!confirm(`Se corregirán ${cambios.length} productos al valor contado` +
+      (sinContar.length ? ` y ${sinContar.length} productos NO contados quedarán en 0` : '') + '. ¿Aplicar al inventario?')) return;
+  const nd = {...db};
+  cambios.forEach(c => nd[c] = {...nd[c], cantidad: Conteo.items[c]});
+  sinContar.forEach(c => nd[c] = {...nd[c], cantidad: 0});
+  if (!persistir(nd, {tipo: 'TOMA', motivo: 'Toma física', ref: 'Conteo del ' + hoy()})) return;
+  Conteo = {items: {}, orden: []}; deshacerC = []; guardarConteo(); pintarConteo(); pintar();
+  $('resC').textContent = `Conteo aplicado ✔ ${cambios.length + sinContar.length} productos corregidos.`;
+};
+
+/* ---------- Atajos de teclado: la primera letra de cada palabra ---------- */
+const norm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const PALABRAS_MENORES = new Set(['DE', 'DEL', 'LA', 'EL', 'Y', 'A', 'EN', 'POR', 'CON', 'LOS', 'LAS']);
+function etiquetarMenu(b) {
+  const base = b.dataset.base, k = b.dataset.tecla || '', badge = b.dataset.badge || '';
+  b.replaceChildren();
+  let hecho = false;
+  for (const ch of base) {
+    if (!hecho && k && norm(ch) === k) { const u = document.createElement('u'); u.textContent = ch; b.append(u); hecho = true; }
+    else b.append(ch);
+  }
+  if (badge) b.append(badge);
+}
+function asignarTeclas(botones, soloInicial) {
+  const usadas = new Set(), limpioTxt = b => b.dataset.base.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const libres = botones.filter(b => !b.disabled);
+  libres.forEach(b => { if (b.dataset.k) { b.dataset.tecla = b.dataset.k; usadas.add(b.dataset.k); } });
+  const intentar = (b, cands) => { for (const c of cands) { const L = norm(c); if (/^[A-Z]$/.test(L) && !usadas.has(L)) { b.dataset.tecla = L; usadas.add(L); return true; } } return false; };
+  // 1.ª vuelta: inicial de la primera palabra; 2.ª: inicial de las otras palabras; 3.ª: cualquier letra
+  libres.filter(b => !b.dataset.tecla).forEach(b => intentar(b, [limpioTxt(b)[0]]));
+  if (!soloInicial) {
+    libres.filter(b => !b.dataset.tecla).forEach(b => intentar(b, limpioTxt(b).split(' ').filter(w => !PALABRAS_MENORES.has(norm(w))).map(w => w[0])));
+    libres.filter(b => !b.dataset.tecla).forEach(b => intentar(b, [...limpioTxt(b)]));
+  }
+  botones.forEach(etiquetarMenu);
+}
+(function iniciarAtajos() {
+  document.querySelectorAll('.dd').forEach(dd => {
+    const mb = dd.querySelector('.mb');
+    mb.dataset.base = mb.textContent.trim();
+    dd.dataset.tecla = norm(mb.dataset.base.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, ' ').trim()[0]);
+    mb.dataset.tecla = dd.dataset.tecla; etiquetarMenu(mb);
+    mb.title = `Alt + ${dd.dataset.tecla}`;
+    const items = [...dd.querySelectorAll('.ddc button')];
+    items.forEach(b => { b.dataset.base = b.textContent.trim(); });
+    asignarTeclas(items);
+  });
+  const menuAbierto = () => document.querySelector('.ddc:not([hidden])');
+  const letra = e => /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : '';
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuAbierto()) { e.preventDefault(); e.stopImmediatePropagation(); cerrarMenus(); return; }
+    const L = letra(e);
+    if (!L || e.ctrlKey || e.metaKey) return;
+    if (e.altKey) {                                  // Alt + letra: abre el menú
+      const dd = [...document.querySelectorAll('.dd')].find(d => d.dataset.tecla === L);
+      if (!dd) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const c = dd.querySelector('.ddc'), estabaAbierto = !c.hidden;
+      cerrarMenus(); c.hidden = estabaAbierto;
+      return;
+    }
+    const m = menuAbierto();                         // con el menú abierto: letra = opción
+    if (!m) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = [...m.querySelectorAll('button')].find(x => x.dataset.tecla === L && !x.disabled);
+    if (b) b.click();
+  }, true);
+  document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select') && !e.target.closest('.ddc')) cerrarMenus(); });
+})();
+
 pintarEsperas();
 pintar();
 
@@ -1667,7 +2316,7 @@ let cola = [];
 try { const g = JSON.parse(localStorage.getItem(KCOLA)); if (Array.isArray(g)) cola = g; } catch (e) {}
 const guardarCola = () => { try { localStorage.setItem(KCOLA, JSON.stringify(cola)); } catch (e) {} };
 let fs = null, fauth = null, subs = [], aplicando = false, nubeListo = false, nubeCargada = {}, nubePend = {}, avisoPermiso = false;
-const COLS_NUBE = ['productos', 'clientes', 'proveedores', 'ventas', 'movs', 'devs', 'surtidos', 'cierres'];
+const COLS_NUBE = ['productos', 'clientes', 'proveedores', 'ventas', 'movs', 'devs', 'surtidos', 'cierres', 'catalogos', 'movimientos'];
 const baseNube = () => `minimercados/${NC.negocio}/`;
 const eid = s => encodeURIComponent(String(s)).replace(/\./g, '%2E');
 const limp = o => JSON.parse(JSON.stringify(o));
@@ -1779,6 +2428,10 @@ function opsDe(tipo, ant, nuevo) {
   const ops = [];
   if (tipo === 'db') difProductos(ant || {}, nuevo, ops);
   else if (tipo === 'P') difMapa('proveedores', ant, nuevo, ops);
+  else if (tipo === 'M') (nuevo || []).forEach(m => ops.push({p: 'movimientos/' + eid(m.id), d: limp(m)}));
+  else if (tipo === 'C') ['categorias', 'marcas', 'unidades', 'grupos', 'bodegas'].forEach(k => {
+    if (!ant || JSON.stringify(ant[k]) !== JSON.stringify(nuevo[k])) ops.push({p: 'catalogos/' + k, d: {lista: limp(nuevo[k]), ts: Date.now()}});
+  });
   else if (tipo === 'S') difLista('surtidos', ant, nuevo, x => String(x.id), ops);
   else if (tipo === 'V') {
     ant = ant || {ventas: [], clientes: {}, movs: [], devs: [], caja: {abierta: null, cierres: []}};
@@ -1803,6 +2456,12 @@ function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); 
 function reconstruir(col, docs) {
   if (col === 'productos') { const n = {}; docs.forEach(p => { if (p.codigo !== undefined) n[p.codigo] = p; }); db = n; guardarLocal(KEY, n); return; }
   if (col === 'proveedores') { const n = {}; docs.forEach(p => n[p.id] = p); P = n; guardarLocal(KP, n); return; }
+  if (col === 'movimientos') { Mov = docs.sort(porFecha('fecha')).slice(-MAX_MOV); guardarLocal(KM, Mov); return; }
+  if (col === 'catalogos') {
+    const n = {...CAT};
+    docs.forEach(d => { if (['categorias', 'marcas', 'unidades', 'grupos', 'bodegas'].includes(d.k) && Array.isArray(d.lista)) n[d.k] = d.lista; });
+    CAT = n; guardarLocal(KC, CAT); return;
+  }
   if (col === 'surtidos') { Surt = docs.sort(porFecha('fecha')); guardarLocal(KS, Surt); return; }
   const n = {...V, caja: {...V.caja}};
   if (col === 'clientes') { n.clientes = {}; docs.forEach(c => n.clientes[c.id] = c); }
@@ -1825,7 +2484,7 @@ function alSnap(col, snap) {
   if (snap.empty && snap.metadata.fromCache && !nubeCargada[col]) return;   // caché vacía: todavía no habló el servidor
   nubeCargada[col] = true;
   aplicando = true;
-  try { reconstruir(col, snap.docs.map(d => d.data())); } finally { aplicando = false; }
+  try { reconstruir(col, snap.docs.map(d => col === 'catalogos' ? {k: d.id, ...d.data()} : d.data())); } finally { aplicando = false; }
   refrescarTodo(); estadoActual();
 }
 function alCaja(d) {
@@ -1839,7 +2498,11 @@ function alCaja(d) {
 }
 function escuchar() {
   subs.forEach(u => { try { u(); } catch (e) {} }); subs = []; nubeCargada = {}; nubePend = {};
-  COLS_NUBE.forEach(c => subs.push(fs.collection(baseNube() + c).onSnapshot(s => alSnap(c, s), errorNube)));
+  COLS_NUBE.forEach(c => {
+    let ref = fs.collection(baseNube() + c);
+    if (c === 'movimientos') ref = ref.orderBy('fecha', 'desc').limit(MAX_MOV);
+    subs.push(ref.onSnapshot(s => alSnap(c, s), errorNube));
+  });
   subs.push(fs.doc(baseNube() + 'meta/caja').onSnapshot(alCaja, errorNube));
 }
 
@@ -1857,7 +2520,7 @@ async function nubeVacia() {
   return true;
 }
 function subirTodo() {
-  const ops = [...opsDe('db', {}, db), ...opsDe('P', {}, P), ...opsDe('S', [], Surt), ...opsDe('V', null, V)];
+  const ops = [...opsDe('db', {}, db), ...opsDe('P', {}, P), ...opsDe('S', [], Surt), ...opsDe('V', null, V), ...opsDe('C', null, CAT), ...opsDe('M', null, Mov)];
   ops.push({p: 'meta/caja', d: {abierta: limp(V.caja.abierta), ts: Date.now()}});
   volcar(ops);
 }

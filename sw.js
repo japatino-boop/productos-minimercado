@@ -1,5 +1,5 @@
 // Cambie este número cada vez que suba una versión nueva de la app
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'minimercado-' + VERSION;
 const BASE = ['./', './index.html', './manifest.json', './icono-192.png', './icono-512.png',
   'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
