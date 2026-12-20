@@ -146,6 +146,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 .tareas{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:4px 6px;background:#DCE8F1;border-top:1px solid #D2DFE9;z-index:100000;overflow-x:auto}
 .tarea{background:linear-gradient(#F3F7FB,#E1EAF1);border:1px solid #BFD1E0;border-radius:3px;padding:5px 10px;white-space:nowrap;color:#263746}
 .tarea.act{background:#C5E4F2;border-color:#3B9CCB;font-weight:700}
+[hidden]{display:none !important}.lgCaja .pri{background:linear-gradient(#4AA3D0,#398FBA);color:#fff;border:1px solid #398FBA;border-radius:4px;padding:8px 18px;font-weight:700}.lgCaja button:not(.pri){padding:7px 10px;border:1px solid #BFD1E0;background:#E1EAF1;border-radius:4px}#login{position:fixed;inset:0;z-index:2000000;background:#EAF1F7;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#login[hidden]{display:none}.lgCaja{background:#fff;border:1px solid #D2DFE9;border-radius:8px;padding:18px;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}.lgCaja h2{margin:0 0 6px;color:#246B91}.lgCaja label{display:block;margin-top:9px;font-weight:600}.lgCaja input,.lgCaja select{width:100%;box-sizing:border-box;padding:8px}.lgMsg{min-height:1.3em;color:#a11d1d;font-weight:600;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -191,6 +192,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
     <button type="button" class="mb" id="mArchivo">⚙ Parametrización ▾</button>
     <div class="ddc" id="ddc" hidden>
       <button type="button" id="mNube">Sincronizar con la nube</button>
+      <button type="button" id="mUsuarios">Usuarios y permisos</button>
       <button type="button" id="mParam">Parámetros de la factura</button>
       <button type="button" id="mRespaldo" data-k="A">Copias de seguridad automáticas</button>
       <button type="button" id="export">Guardar productos (CSV para Excel)</button>
@@ -201,6 +203,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
   </div>
   <input id="archivo" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>
   <button type="button" id="nubeEst" class="nest" hidden></button>
+  <button type="button" id="uSesion" class="nest" style="margin-left:0" hidden></button>
 </nav>
 <div id="toast" class="toast" hidden></div>
 <div id="tareas" class="tareas" hidden></div>
@@ -672,6 +675,60 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
       <div id="recTabla"></div>
       <div id="recDet"></div>
     </div>
+  </div>
+</dialog>
+
+<!-- Ingreso -->
+<div id="login" hidden>
+  <div class="lgCaja">
+    <h2 id="lgTitulo">Ingreso</h2>
+    <div id="lgIngreso">
+      <label for="lgUser">Usuario</label><input id="lgUser" autocomplete="username" autocapitalize="off">
+      <label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password">
+      <label for="lgRol">Rol</label><select id="lgRol"><option value="ADMIN">Administrador</option><option value="CAJA">Caja</option></select>
+      <p class="lgMsg" id="lgMsg"></p>
+      <div class="acciones"><button type="button" class="pri" id="lgEntrar">Ingresar</button></div>
+      <div class="acciones"><button type="button" id="lgCambiar">Cambiar contraseña</button><button type="button" id="lgCrear">Crear usuario</button></div>
+      <div class="acciones"><button type="button" id="lgNube" hidden>☁ Ya uso la nube en otro equipo</button></div>
+    </div>
+    <div id="lgCambio" hidden>
+      <label for="cpUser">Usuario</label><input id="cpUser" autocapitalize="off">
+      <label for="cpAct">Contraseña actual</label><input id="cpAct" type="password">
+      <label for="cpNue">Contraseña nueva</label><input id="cpNue" type="password">
+      <label for="cpRep">Repetir contraseña nueva</label><input id="cpRep" type="password">
+      <p class="lgMsg" id="cpMsg"></p>
+      <div class="acciones"><button type="button" class="pri" id="cpOk">Cambiar</button><button type="button" id="cpVolver">Volver</button></div>
+    </div>
+    <div id="lgNuevo" hidden>
+      <p class="gris" id="nuAviso"></p>
+      <div id="nuAdmin"><label for="nuAU">Administrador que autoriza (usuario)</label><input id="nuAU" autocapitalize="off">
+        <label for="nuAP">Contraseña del administrador</label><input id="nuAP" type="password"></div>
+      <label for="nuUser">Nombre del usuario nuevo</label><input id="nuUser" autocapitalize="off">
+      <label for="nuPass">Contraseña</label><input id="nuPass" type="password">
+      <label for="nuRep">Repetir contraseña</label><input id="nuRep" type="password">
+      <label for="nuRol">Rol</label><select id="nuRol"><option value="ADMIN">Administrador</option><option value="CAJA">Caja</option></select>
+      <p class="lgMsg" id="nuMsg"></p>
+      <div class="acciones"><button type="button" class="pri" id="nuOk">Crear usuario</button><button type="button" id="nuVolver">Volver</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Usuarios y permisos -->
+<dialog id="dUsuarios" class="ancho">
+  <div class="titulo"><span>👤 Usuarios y permisos</span><button type="button" class="cerrar" id="xUsuarios" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <h4>Usuarios</h4>
+    <div id="usLista" style="overflow:auto"></div>
+    <div class="tres">
+      <div><label for="usNombre">Usuario</label><input id="usNombre" autocapitalize="off"></div>
+      <div><label for="usPass">Contraseña</label><input id="usPass" type="password" autocomplete="new-password"></div>
+      <div><label for="usRol">Rol</label><select id="usRol"><option value="ADMIN">Administrador</option><option value="CAJA">Caja</option></select></div>
+    </div>
+    <div class="acciones"><button type="button" class="pri" id="usCrear">Crear usuario</button></div>
+    <p class="aviso" id="usMsg"></p>
+    <h4>Permisos del rol Caja</h4>
+    <p class="gris">Marque los menús a los que puede entrar el rol Caja. El Administrador siempre entra a todo.</p>
+    <div id="usPerm"></div>
   </div>
 </dialog>
 
@@ -1728,12 +1785,12 @@ function pintarCaja() {
     n[2].append(btn('Abrir caja', () => {
       const b = Number(inp.value);
       if (inp.value.trim() === '' || !(b >= 0)) return alert('Escriba el efectivo inicial.');
-      if (persistirV({...V, caja: {...V.caja, abierta: {id: nuevoId('k'), abierta: new Date().toISOString(), base: Math.round(b)}}})) pintarCaja();
+      if (persistirV({...V, caja: {...V.caja, abierta: {id: nuevoId('k'), abierta: new Date().toISOString(), base: Math.round(b), usuario: (usuarioActual() || {}).nombre || ''}}})) pintarCaja();
     }, 'pri'));
   } else {
     const r = resumenCaja(c);
     n.push(el('h4', 'Caja abierta desde ' + new Date(c.abierta).toLocaleString('es-CO')),
-      kv('Efectivo inicial', pesos(c.base)),
+      kv('Cajero que abrió', c.usuario || '—'), kv('Efectivo inicial', pesos(c.base)),
       kv(`Ventas en efectivo (${r.nVentas} ventas en total)`, pesos(r.ef)),
       kv('Ventas fiadas (no entran a la caja)', pesos(r.fi)),
       kv('Abonos de clientes', pesos(r.ab)),
@@ -1751,7 +1808,7 @@ function pintarCaja() {
       if (!(contado >= 0)) return alert('Valor no válido.');
       const dif = contado - r.esperado;
       if (!confirm(`Debe haber ${pesos(r.esperado)}, contado ${pesos(contado)}. Diferencia: ${pesosS(dif)}. ¿Cerrar la caja?`)) return;
-      const cierre = {id: c.id, abierta: c.abierta, cerrada: new Date().toISOString(), base: c.base, ...r, contado, diferencia: dif};
+      const cierre = {id: c.id, abierta: c.abierta, cerrada: new Date().toISOString(), base: c.base, usuario: c.usuario || '', cerro: (usuarioActual() || {}).nombre || '', ...r, contado, diferencia: dif};
       if (persistirV({...V, caja: {abierta: null, cierres: [...V.caja.cierres, cierre]}})) {
         pintarCaja();
         if (RA.activo && RA.caja) crearCopia('AUTO', 'Cierre de caja');
@@ -2875,7 +2932,7 @@ function asignarTeclas(botones, soloInicial) {
     const m = menuAbierto();                         // con el menú abierto: letra = opción
     if (!m) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const b = [...m.querySelectorAll('button')].find(x => x.dataset.tecla === L && !x.disabled);
+    const b = [...m.querySelectorAll('button')].find(x => x.dataset.tecla === L && !x.disabled && !x.hidden);
     if (b) b.click();
   }, true);
   document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select') && !e.target.closest('.ddc')) cerrarMenus(); });
@@ -3314,6 +3371,7 @@ function opsDe(tipo, ant, nuevo) {
   else if (tipo === 'C') ['categorias', 'marcas', 'unidades', 'grupos', 'bodegas'].forEach(k => {
     if (!ant || JSON.stringify(ant[k]) !== JSON.stringify(nuevo[k])) ops.push({p: 'catalogos/' + k, d: {lista: limp(nuevo[k]), ts: Date.now()}});
   });
+  else if (tipo === 'U') { ops.push({p: 'catalogos/usuarios', d: {lista: limp(nuevo.usuarios), ts: Date.now()}}, {p: 'catalogos/permisos', d: {permisos: limp(nuevo.permisos), ts: Date.now()}}); }
   else if (tipo === 'S') difLista('surtidos', ant, nuevo, x => String(x.id), ops);
   else if (tipo === 'PED') difLista('pedidos', ant, nuevo, x => String(x.id), ops);
   else if (tipo === 'REC') difLista('recepciones', ant, nuevo, x => String(x.id), ops);
@@ -3342,6 +3400,8 @@ function reconstruir(col, docs) {
   if (col === 'proveedores') { const n = {}; docs.forEach(p => n[p.id] = p); P = n; guardarLocal(KP, n); return; }
   if (col === 'movimientos') { Mov = docs.sort(porFecha('fecha')).slice(-MAX_MOV); guardarLocal(KM, Mov); return; }
   if (col === 'catalogos') {
+    docs.forEach(d => { if (d.k === 'usuarios' && Array.isArray(d.lista)) U = {...U, usuarios: d.lista}; if (d.k === 'permisos' && d.permisos) U = {...U, permisos: {...U.permisos, ...d.permisos}}; });
+    guardarLocal(KU, U);
     const n = {...CAT};
     docs.forEach(d => { if (['categorias', 'marcas', 'unidades', 'grupos', 'bodegas'].includes(d.k) && Array.isArray(d.lista)) n[d.k] = d.lista; });
     CAT = normalizarCAT(n); guardarLocal(KC, CAT); return;
@@ -3363,6 +3423,7 @@ function refrescarTodo() {
     Object.entries(REF).forEach(([id, f]) => { const d = $(id); if (d && d.open) f(); });
     if ($('dVenta') && $('dVenta').open) { const s = $('clienteV').value; llenarClientes(s); }
     if (typeof pintarTareas === 'function') pintarTareas();
+    if (typeof validarSesion === 'function') validarSesion();
   } catch (e) {}
 }
 function alSnap(col, snap) {
@@ -3406,7 +3467,7 @@ async function nubeVacia() {
   return true;
 }
 function subirTodo() {
-  const ops = [...opsDe('db', {}, db), ...opsDe('P', {}, P), ...opsDe('S', [], Surt), ...opsDe('PED', [], Ped), ...opsDe('REC', [], Rec), ...opsDe('V', null, V), ...opsDe('C', null, CAT), ...opsDe('M', null, Mov)];
+  const ops = [...opsDe('db', {}, db), ...opsDe('P', {}, P), ...opsDe('S', [], Surt), ...opsDe('PED', [], Ped), ...opsDe('REC', [], Rec), ...opsDe('V', null, V), ...opsDe('C', null, CAT), ...opsDe('U', null, U), ...opsDe('M', null, Mov)];
   ops.push({p: 'meta/caja', d: {abierta: limp(V.caja.abierta), ts: Date.now()}});
   volcar(ops);
 }
@@ -3467,6 +3528,180 @@ $('nubeEst').onclick = () => $('mNube').click();
 $('nubeConectar').onclick = conectarNube;
 $('nubeDesc').onclick = () => desconectarNube(false);
 if (NC.activa && NC.cfg) arrancarNube();
+/* ---------- Ingreso, usuarios y permisos ---------- */
+const KU = 'usuariosMinimercado', KSES = 'sesionMinimercado';
+let U = {usuarios: [], permisos: {CAJA: ['mVenta', 'mCaja']}};
+try { const g = JSON.parse(localStorage.getItem(KU)); if (g && Array.isArray(g.usuarios)) U = {usuarios: g.usuarios, permisos: {...U.permisos, ...(g.permisos || {})}}; } catch (e) {}
+function persistirU(n) {
+  try { localStorage.setItem(KU, JSON.stringify(n)); const ant = U; U = n; if (nubeHook) nubeHook('U', ant, n); return true; }
+  catch (e) { alert('No se pudo guardar en este navegador.'); return false; }
+}
+const ROLES = {ADMIN: 'Administrador', CAJA: 'Caja'};
+const nUser = s => norm(String(s).trim());
+async function hashPass(clave, salt) {
+  const t = salt + '|' + clave;
+  try {
+    if (window.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) {}
+  let h = 5381; for (const c of t) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'x' + h.toString(16);
+}
+const nuevaSal = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+async function crearUsuarioObj(nombre, clave, rol) {
+  const salt = nuevaSal();
+  return {id: nuevoId('u'), nombre: nombre.trim(), rol, salt, hash: await hashPass(clave, salt), activo: true};
+}
+const verificar = async (u, clave) => !!u && u.hash === await hashPass(clave, u.salt);
+const buscarUser = nombre => U.usuarios.find(u => nUser(u.nombre) === nUser(nombre));
+const usuarioActual = () => { let id = ''; try { id = sessionStorage.getItem(KSES) || ''; } catch (e) {} return U.usuarios.find(u => u.id === id && u.activo !== false) || null; };
+const puede = id => { const u = usuarioActual(); if (!u) return false; if (u.rol === 'ADMIN') return true; return (U.permisos.CAJA || []).includes(id); };
+const MENUS = () => [...document.querySelectorAll('.dd')].map(dd => ({grupo: dd.querySelector('.mb').dataset.base || dd.querySelector('.mb').textContent.trim(),
+  items: [...dd.querySelectorAll('.ddc button[id]')].filter(b => !b.disabled && b.id !== 'mUsuarios').map(b => ({id: b.id, texto: b.dataset.base || b.textContent.trim()}))}));
+const DIALOGO_PERMISO = {dVenta: ['mVenta'], dVentas: ['mVentas'], dClientes: ['mClientes', 'mProveedores'], dCaja: ['mCaja'], winConsulta: ['mConsulta'], dProductos: ['mProductos'],
+  dClasif: ['mClasif'], dBodegas: ['mBodegas'], dConteo: ['mConteo'], dAjustes: ['mAjustes'], dMovs: ['mMovs'], dAlertas: ['mAlertas'], dPedidos: ['mPedidos'],
+  dPendientes: ['mPendientes'], dRecepcion: ['mRecepcion'], dSurtido: ['mSurtido'], dHistS: ['mHistS'], dNube: ['mNube'], dParam: ['mParam'], dRespaldo: ['mRespaldo']};
+const _showU = HTMLDialogElement.prototype.show;
+HTMLDialogElement.prototype.show = function () {
+  if (this.id !== 'dArt' && this.id !== 'dPersona') {
+    const u = usuarioActual();
+    const ok = this.id === 'dUsuarios' ? !!u && u.rol === 'ADMIN' : !DIALOGO_PERMISO[this.id] || (!!u && DIALOGO_PERMISO[this.id].some(puede));
+    if (!ok && !(this.id === 'dNube' && !$('login').hidden)) { alert('Su usuario no tiene permiso para entrar a esta opción.'); return; }
+  }
+  return _showU.call(this);
+};
+function aplicarPermisos() {
+  const u = usuarioActual();
+  document.querySelectorAll('.ddc button[id]').forEach(b => { b.hidden = b.id === 'mUsuarios' ? !(u && u.rol === 'ADMIN') : !!u && !puede(b.id) && !b.disabled; });
+  document.querySelectorAll('.dd').forEach(dd => { dd.hidden = ![...dd.querySelectorAll('.ddc button[id]')].some(b => !b.hidden); });
+  $('uSesion').hidden = !u;
+  if (u) {
+    $('uSesion').textContent = `👤 ${u.nombre} · ${ROLES[u.rol]} · Salir`;
+    vendedor = mayus(u.nombre); $('vendV').value = vendedor; $('vendV').readOnly = true;
+  }
+}
+function validarSesion() {
+  const u = usuarioActual();
+  if (!u && $('login').hidden) mostrarLogin();
+  else if (u) aplicarPermisos();
+}
+function lgVista(v) {
+  ['lgIngreso', 'lgCambio', 'lgNuevo'].forEach(i => $(i).hidden = i !== v);
+  ['lgMsg', 'cpMsg', 'nuMsg'].forEach(i => $(i).textContent = '');
+  $('lgTitulo').textContent = v === 'lgCambio' ? 'Cambiar contraseña' : v === 'lgNuevo' ? 'Crear usuario' : 'Ingreso';
+}
+function mostrarLogin() {
+  cerrarMenus();
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('login').hidden = false;
+  const vacio = !U.usuarios.length;
+  $('lgNube').hidden = !vacio;
+  if (vacio) { lgVista('lgNuevo'); prepararNuevo(); } else { lgVista('lgIngreso'); $('lgPass').value = ''; $('lgUser').focus(); }
+}
+function prepararNuevo() {
+  const vacio = !U.usuarios.length;
+  $('nuAdmin').hidden = vacio;
+  $('nuAviso').textContent = vacio ? 'Primer ingreso: cree el usuario Administrador. Con él podrá crear los demás y dar permisos.' : 'Para crear un usuario, un Administrador debe autorizarlo con su usuario y contraseña.';
+  $('nuRol').value = vacio ? 'ADMIN' : 'CAJA'; $('nuRol').disabled = vacio;
+  ['nuAU', 'nuAP', 'nuUser', 'nuPass', 'nuRep'].forEach(i => $(i).value = '');
+}
+let intentos = 0, bloqueoHasta = 0;
+async function entrar() {
+  const msg = $('lgMsg');
+  if (Date.now() < bloqueoHasta) { msg.textContent = 'Demasiados intentos. Espere unos segundos.'; return; }
+  const u = buscarUser($('lgUser').value);
+  if (!u || u.activo === false || u.rol !== $('lgRol').value || !(await verificar(u, $('lgPass').value))) {
+    if (++intentos >= 5) { bloqueoHasta = Date.now() + 30000; intentos = 0; }
+    msg.textContent = 'Usuario, contraseña o rol incorrectos.'; return;
+  }
+  intentos = 0;
+  try { sessionStorage.setItem(KSES, u.id); } catch (e) {}
+  $('login').hidden = true; $('lgPass').value = '';
+  aplicarPermisos();
+}
+$('lgEntrar').onclick = entrar;
+['lgUser', 'lgPass'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); entrar(); } }));
+$('lgCambiar').onclick = () => { lgVista('lgCambio'); ['cpUser', 'cpAct', 'cpNue', 'cpRep'].forEach(i => $(i).value = ''); $('cpUser').value = $('lgUser').value; };
+$('cpVolver').onclick = () => lgVista('lgIngreso');
+$('cpOk').onclick = async () => {
+  const u = buscarUser($('cpUser').value), m = $('cpMsg');
+  if (!u || u.activo === false || !(await verificar(u, $('cpAct').value))) return m.textContent = 'Usuario o contraseña actual incorrectos.';
+  const n = $('cpNue').value;
+  if (n.length < 4) return m.textContent = 'La contraseña nueva debe tener mínimo 4 caracteres.';
+  if (n !== $('cpRep').value) return m.textContent = 'Las contraseñas nuevas no coinciden.';
+  const salt = nuevaSal(), h = await hashPass(n, salt);
+  if (persistirU({...U, usuarios: U.usuarios.map(x => x.id === u.id ? {...x, salt, hash: h} : x)})) { lgVista('lgIngreso'); $('lgMsg').textContent = '✔ Contraseña cambiada. Ya puede ingresar.'; $('lgUser').value = u.nombre; }
+};
+$('lgCrear').onclick = () => { lgVista('lgNuevo'); prepararNuevo(); };
+$('nuVolver').onclick = () => { if (U.usuarios.length) lgVista('lgIngreso'); else $('nuMsg').textContent = 'Primero debe crear el Administrador.'; };
+$('nuOk').onclick = async () => {
+  const m = $('nuMsg'), vacio = !U.usuarios.length;
+  if (!vacio) {
+    const a = buscarUser($('nuAU').value);
+    if (!a || a.rol !== 'ADMIN' || a.activo === false || !(await verificar(a, $('nuAP').value))) return m.textContent = 'El administrador no es válido o la contraseña es incorrecta.';
+  }
+  const nombre = $('nuUser').value.trim(), p = $('nuPass').value;
+  if (!nombre) return m.textContent = 'Escriba el nombre del usuario.';
+  if (buscarUser(nombre)) return m.textContent = 'Ese usuario ya existe.';
+  if (p.length < 4) return m.textContent = 'La contraseña debe tener mínimo 4 caracteres.';
+  if (p !== $('nuRep').value) return m.textContent = 'Las contraseñas no coinciden.';
+  const nu = await crearUsuarioObj(nombre, p, vacio ? 'ADMIN' : $('nuRol').value);
+  if (persistirU({...U, usuarios: [...U.usuarios, nu]})) { lgVista('lgIngreso'); $('lgMsg').textContent = '✔ Usuario creado. Ya puede ingresar.'; $('lgUser').value = nombre; $('lgRol').value = nu.rol; $('lgNube').hidden = true; }
+};
+$('lgNube').onclick = () => { $('login').hidden = true; pintarNube(); $('dNube').show(); };
+$('dNube').addEventListener('close', () => { if (!usuarioActual()) mostrarLogin(); });
+$('uSesion').onclick = () => { if (!confirm('¿Cerrar la sesión?')) return; try { sessionStorage.removeItem(KSES); } catch (e) {} mostrarLogin(); };
+
+/* administración de usuarios */
+function pintarUsuarios() {
+  const yo = usuarioActual();
+  const filas = U.usuarios.map(u => {
+    const acc = document.createElement('span');
+    acc.append(btn('Contraseña', async () => {
+      const n = prompt('Contraseña nueva para ' + u.nombre + ' (mínimo 4 caracteres):');
+      if (n === null) return; if (n.length < 4) return alert('Muy corta.');
+      const salt = nuevaSal(), h = await hashPass(n, salt);
+      if (persistirU({...U, usuarios: U.usuarios.map(x => x.id === u.id ? {...x, salt, hash: h} : x)})) $('usMsg').textContent = '✔ Contraseña cambiada.';
+    }, 'peq'));
+    const admins = U.usuarios.filter(x => x.rol === 'ADMIN' && x.activo !== false);
+    const ultimo = u.rol === 'ADMIN' && u.activo !== false && admins.length <= 1;
+    if (u.id !== yo.id && !ultimo) {
+      acc.append(' ', btn(u.activo === false ? 'Activar' : 'Desactivar', () => { persistirU({...U, usuarios: U.usuarios.map(x => x.id === u.id ? {...x, activo: u.activo === false} : x)}); pintarUsuarios(); }, 'peq'));
+      acc.append(' ', btn('Eliminar', () => { if (confirm('¿Eliminar al usuario ' + u.nombre + '?')) { persistirU({...U, usuarios: U.usuarios.filter(x => x.id !== u.id)}); pintarUsuarios(); } }, 'peq'));
+    }
+    return [u.nombre, ROLES[u.rol], u.activo === false ? 'Inactivo' : 'Activo', acc];
+  });
+  $('usLista').replaceChildren(tabla(['Usuario', 'Rol', 'Estado', ''], filas, []));
+  const cont = document.createElement('div');
+  const sel = new Set(U.permisos.CAJA || []);
+  MENUS().forEach(g => {
+    const h = el('h4', g.grupo); h.style.margin = '8px 0 2px'; cont.append(h);
+    g.items.forEach(i => {
+      const l = document.createElement('label'); l.className = 'ck';
+      const c = document.createElement('input'); c.type = 'checkbox'; c.dataset.perm = i.id; c.checked = sel.has(i.id);
+      c.onchange = () => {
+        const s = new Set(U.permisos.CAJA || []); c.checked ? s.add(i.id) : s.delete(i.id);
+        persistirU({...U, permisos: {...U.permisos, CAJA: [...s]}}); $('usMsg').textContent = '✔ Permisos guardados.';
+      };
+      l.append(c, ' ' + i.texto); cont.append(l);
+    });
+  });
+  $('usPerm').replaceChildren(cont);
+}
+$('usCrear').onclick = async () => {
+  const n = $('usNombre').value.trim(), p = $('usPass').value, m = $('usMsg');
+  if (!n) return m.textContent = 'Escriba el usuario.';
+  if (buscarUser(n)) return m.textContent = 'Ese usuario ya existe.';
+  if (p.length < 4) return m.textContent = 'La contraseña debe tener mínimo 4 caracteres.';
+  if (persistirU({...U, usuarios: [...U.usuarios, await crearUsuarioObj(n, p, $('usRol').value)]})) { $('usNombre').value = ''; $('usPass').value = ''; pintarUsuarios(); $('usMsg').textContent = '✔ Usuario creado.'; }
+};
+$('mUsuarios').onclick = () => { $('usMsg').textContent = ''; pintarUsuarios(); $('dUsuarios').show(); };
+$('xUsuarios').onclick = () => $('dUsuarios').close();
+REF.dUsuarios = () => pintarUsuarios();
+if (!usuarioActual()) mostrarLogin(); else aplicarPermisos();
+
+
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
