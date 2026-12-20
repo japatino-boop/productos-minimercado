@@ -146,7 +146,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 .tareas{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:4px 6px;background:#DCE8F1;border-top:1px solid #D2DFE9;z-index:100000;overflow-x:auto}
 .tarea{background:linear-gradient(#F3F7FB,#E1EAF1);border:1px solid #BFD1E0;border-radius:3px;padding:5px 10px;white-space:nowrap;color:#263746}
 .tarea.act{background:#C5E4F2;border-color:#3B9CCB;font-weight:700}
-[hidden]{display:none !important}.lgCaja .pri{background:linear-gradient(#4AA3D0,#398FBA);color:#fff;border:1px solid #398FBA;border-radius:4px;padding:8px 18px;font-weight:700}.lgCaja button:not(.pri){padding:7px 10px;border:1px solid #BFD1E0;background:#E1EAF1;border-radius:4px}#login{position:fixed;inset:0;z-index:2000000;background:#EAF1F7;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#login[hidden]{display:none}.lgCaja{background:#fff;border:1px solid #D2DFE9;border-radius:8px;padding:18px;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}.lgCaja h2{margin:0 0 6px;color:#246B91}.lgCaja label{display:block;margin-top:9px;font-weight:600}.lgCaja input,.lgCaja select{width:100%;box-sizing:border-box;padding:8px}.lgMsg{min-height:1.3em;color:#a11d1d;font-weight:600;margin:8px 0 0}
+[hidden]{display:none !important}.barra{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.bl{width:70px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barw{flex:1;background:#EAF1F7;border-radius:3px;height:16px}.bar{display:block;height:100%;background:#3B9CCB;border-radius:3px}.bv{width:92px;flex:none;text-align:right}.lgCaja .pri{background:linear-gradient(#4AA3D0,#398FBA);color:#fff;border:1px solid #398FBA;border-radius:4px;padding:8px 18px;font-weight:700}.lgCaja button:not(.pri){padding:7px 10px;border:1px solid #BFD1E0;background:#E1EAF1;border-radius:4px}#login{position:fixed;inset:0;z-index:2000000;background:#EAF1F7;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#login[hidden]{display:none}.lgCaja{background:#fff;border:1px solid #D2DFE9;border-radius:8px;padding:18px;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}.lgCaja h2{margin:0 0 6px;color:#246B91}.lgCaja label{display:block;margin-top:9px;font-weight:600}.lgCaja input,.lgCaja select{width:100%;box-sizing:border-box;padding:8px}.lgMsg{min-height:1.3em;color:#a11d1d;font-weight:600;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -186,6 +186,16 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
       <button type="button" id="mProveedores" data-k="V">Proveedores</button>
       <button type="button" disabled title="Próximamente">Devoluciones a proveedores (pronto)</button>
       <button type="button" disabled title="Próximamente">Cuentas por pagar (pronto)</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button type="button" class="mb">📊 Estadísticas ▾</button>
+    <div class="ddc" hidden>
+      <button type="button" id="mEstVentas">Ventas</button>
+      <button type="button" id="mEstProductos">Productos más vendidos</button>
+      <button type="button" id="mEstUtil">Utilidades</button>
+      <button type="button" id="mEstCompras">Compras</button>
+      <button type="button" id="mEstInv">Inventario</button>
     </div>
   </div>
   <div class="dd">
@@ -729,6 +739,20 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
     <h4>Permisos del rol Caja</h4>
     <p class="gris">Marque los menús a los que puede entrar el rol Caja. El Administrador siempre entra a todo.</p>
     <div id="usPerm"></div>
+  </div>
+</dialog>
+
+<!-- Estadísticas -->
+<dialog id="dEst" class="ancho">
+  <div class="titulo"><span>📊 Estadísticas</span><button type="button" class="cerrar" id="xEst" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo">
+    <div class="ptabs" id="estTabs"></div>
+    <div class="tres" id="estPer">
+      <div><label for="estPeriodo">Periodo</label><select id="estPeriodo"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="7">Últimos 7 días</option><option value="mes" selected>Este mes</option><option value="mesant">Mes pasado</option><option value="rango">Rango de fechas…</option></select></div>
+      <div id="estRango" hidden><label for="estD1">Desde</label><input type="date" id="estD1"></div>
+      <div id="estRango2" hidden><label for="estD2">Hasta</label><input type="date" id="estD2"></div>
+    </div>
+    <div id="estCuerpo"></div>
   </div>
 </dialog>
 
@@ -3528,6 +3552,98 @@ $('nubeEst').onclick = () => $('mNube').click();
 $('nubeConectar').onclick = conectarNube;
 $('nubeDesc').onclick = () => desconectarNube(false);
 if (NC.activa && NC.cfg) arrancarNube();
+/* ---------- Estadísticas ---------- */
+const EST_TABS = [['mEstVentas', 'Ventas'], ['mEstProductos', 'Productos'], ['mEstUtil', 'Utilidades'], ['mEstCompras', 'Compras'], ['mEstInv', 'Inventario']];
+let estTab = 'mEstVentas';
+function estRango() {
+  const p = $('estPeriodo').value, f = d => d.toLocaleDateString('sv-SE'), h = new Date(), ah = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  const add = n => new Date(ah.getTime() + n * 86400000);
+  if (p === 'hoy') return [f(ah), f(ah)];
+  if (p === 'ayer') return [f(add(-1)), f(add(-1))];
+  if (p === '7') return [f(add(-6)), f(ah)];
+  if (p === 'mes') return [f(new Date(h.getFullYear(), h.getMonth(), 1)), f(ah)];
+  if (p === 'mesant') return [f(new Date(h.getFullYear(), h.getMonth() - 1, 1)), f(new Date(h.getFullYear(), h.getMonth(), 0))];
+  return [$('estD1').value || '0000-00-00', $('estD2').value || '9999-99-99'];
+}
+function barras(filas) {   // filas: [[etiqueta, valor, texto]]
+  const mx = Math.max(1, ...filas.map(f => f[1])), c = document.createElement('div');
+  filas.forEach(f => {
+    const r = el('div', null, 'barra'), b = el('span', null, 'bar'); b.style.width = Math.max(2, f[1] / mx * 100) + '%';
+    const bw = el('div', null, 'barw'); bw.append(b);
+    r.append(el('span', f[0], 'bl'), bw, el('span', f[2], 'bv')); c.append(r);
+  });
+  return c;
+}
+function estDatos(d1, d2) {
+  const vs = V.ventas.filter(v => v.dia >= d1 && v.dia <= d2), ds = V.devs.filter(d => d.dia >= d1 && d.dia <= d2);
+  const util = it => it.cant * (it.precio - (Number(it.costo) || 0));
+  return {vs, ds, util,
+    bruto: suma(vs, v => v.total), dev: suma(ds, d => d.valor),
+    ganancia: Math.round(suma(vs, v => suma(v.items, util)) - suma(ds, d => suma(d.items, util)))};
+}
+function porProducto(vs, ds, util) {
+  const m = {};
+  const add = (i, s) => { const k = i.codigo || i.nombre, r = m[k] = m[k] || {k, nombre: i.nombre, tipo: (db[i.codigo] || {}).tipo || '—', cant: 0, venta: 0, util: 0}; r.cant += s * i.cant; r.venta += s * i.cant * i.precio; r.util += s * util(i); };
+  vs.forEach(v => v.items.forEach(i => add(i, 1))); ds.forEach(d => d.items.forEach(i => add(i, -1)));
+  return Object.values(m).filter(r => r.cant !== 0 || r.venta !== 0);
+}
+function pintarEst() {
+  const cuerpo = $('estCuerpo'), n = [];
+  $('estTabs').replaceChildren(...EST_TABS.filter(t => puede(t[0])).map(t => {
+    const b = boton(t[1], () => { estTab = t[0]; pintarEst(); }); b.className = 'ptab' + (t[0] === estTab ? ' act' : ''); return b;
+  }));
+  $('estPer').hidden = estTab === 'mEstInv';
+  $('estRango').hidden = $('estRango2').hidden = $('estPeriodo').value !== 'rango';
+  const [d1, d2] = estRango();
+  if (estTab === 'mEstInv') {
+    const ps = Object.values(db).filter(esActivo);
+    const costo = suma(ps, p => (Number(p.cantidad) || 0) * (Number(p.compra) || 0)), venta = suma(ps, p => (Number(p.cantidad) || 0) * (Number(p.valor) || 0));
+    const lim = new Date(Date.now() + 30 * 86400000).toLocaleDateString('sv-SE');
+    n.push(kv('Productos activos', ps.length), kv('Unidades en stock', suma(ps, p => Number(p.cantidad) || 0)), kv('Valor del inventario al costo', pesos(costo), true), kv('Valor al precio de venta', pesos(venta)), kv('Utilidad potencial', pesos(venta - costo)),
+      kv('Productos con stock bajo', ps.filter(stockBajo).length), kv('Productos agotados', ps.filter(p => !(Number(p.cantidad) > 0)).length), kv('Vencen en 30 días o ya vencidos', ps.filter(p => p.vence && p.vence <= lim).length));
+    const m = {}; ps.forEach(p => { const r = m[p.tipo || '—'] = m[p.tipo || '—'] || {u: 0, c: 0, v: 0, n: 0}; r.n++; r.u += Number(p.cantidad) || 0; r.c += (Number(p.cantidad) || 0) * (Number(p.compra) || 0); r.v += (Number(p.cantidad) || 0) * (Number(p.valor) || 0); });
+    n.push(el('h4', 'Por categoría'), tabla(['Categoría', 'Productos', 'Unidades', 'Costo', 'Venta'], Object.entries(m).sort((a, b) => b[1].c - a[1].c).map(([k, r]) => [k, r.n, r.u, pesos(r.c), pesos(r.v)]), [1, 2, 3, 4]));
+  } else if (estTab === 'mEstCompras') {
+    const ss = Surt.filter(s => !s.anulado && (s.diaFactura || s.dia) >= d1 && (s.diaFactura || s.dia) <= d2);
+    const tot = suma(ss, s => s.total), cre = suma(ss.filter(s => s.formaPago === 'CREDITO'), s => s.total);
+    n.push(kv('Compras registradas', ss.length), kv('Total comprado', pesos(tot), true), kv('De contado', pesos(tot - cre)), kv('A crédito', pesos(cre)), kv('Saldo por pagar (todas las compras a crédito)', pesos(suma(Surt.filter(s => !s.anulado), s => Number(s.saldo) || 0))));
+    const m = {}; ss.forEach(s => { m[s.proveedor || '—'] = (m[s.proveedor || '—'] || 0) + s.total; });
+    const f = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    if (f.length) n.push(el('h4', 'Por proveedor'), barras(f.map(x => [x[0], x[1], pesos(x[1])])));
+    else n.push(el('p', 'No hay compras en este periodo.', 'gris'));
+  } else {
+    const D = estDatos(d1, d2);
+    if (estTab === 'mEstVentas') {
+      const neto = D.bruto - D.dev;
+      n.push(kv('Ventas realizadas', D.vs.length), kv('Total vendido', pesos(D.bruto)), kv('Devoluciones', '−' + pesos(D.dev)), kv('Ventas netas', pesos(neto), true),
+        kv('Venta promedio', pesos(D.vs.length ? D.bruto / D.vs.length : 0)), kv('En efectivo', pesos(suma(D.vs.filter(v => v.pago === 'EFECTIVO'), v => v.total))), kv('Fiado', pesos(suma(D.vs.filter(v => v.pago === 'FIADO'), v => v.total))));
+      const dias = {}; D.vs.forEach(v => dias[v.dia] = (dias[v.dia] || 0) + v.total);
+      const fd = Object.entries(dias).sort();
+      if (fd.length) n.push(el('h4', 'Por día'), barras(fd.slice(-31).map(x => [x[0].slice(5), x[1], pesos(x[1])])));
+      const cj = {}; D.vs.forEach(v => { const k = v.vendedor || '—'; cj[k] = cj[k] || {n: 0, t: 0}; cj[k].n++; cj[k].t += v.total; });
+      if (Object.keys(cj).length) n.push(el('h4', 'Por cajero / vendedor'), tabla(['Usuario', 'Ventas', 'Total'], Object.entries(cj).sort((a, b) => b[1].t - a[1].t).map(([k, r]) => [k, r.n, pesos(r.t)]), [1, 2]));
+      if (!D.vs.length) n.push(el('p', 'No hay ventas en este periodo.', 'gris'));
+    } else if (estTab === 'mEstProductos') {
+      const pr = porProducto(D.vs, D.ds, D.util).sort((a, b) => b.cant - a.cant);
+      n.push(el('h4', 'Más vendidos (por unidades)'), pr.length ? tabla(['Producto', 'Unidades', 'Vendido'], pr.slice(0, 20).map(r => [r.nombre, r.cant, pesos(r.venta)]), [1, 2]) : el('p', 'No hay ventas en este periodo.', 'gris'));
+      const sin = Object.values(db).filter(p => esActivo(p) && (Number(p.cantidad) || 0) > 0 && !pr.some(r => r.k === p.codigo));
+      if (pr.length && sin.length) n.push(el('h4', `Sin ventas en el periodo (${sin.length})`), tabla(['Producto', 'Stock'], sin.slice(0, 15).map(p => [nombre(p), p.cantidad]), [1]));
+    } else {
+      const pr = porProducto(D.vs, D.ds, D.util), venta = D.bruto - D.dev;
+      n.push(kv('Ventas netas', pesos(venta)), kv('Utilidad estimada', pesosS(D.ganancia), true), kv('Margen', (venta > 0 ? (D.ganancia / venta * 100).toFixed(1) : '0') + ' %'));
+      const m = {}; pr.forEach(r => { const x = m[r.tipo] = m[r.tipo] || {v: 0, u: 0}; x.v += r.venta; x.u += r.util; });
+      n.push(el('h4', 'Por categoría'), tabla(['Categoría', 'Vendido', 'Utilidad'], Object.entries(m).sort((a, b) => b[1].u - a[1].u).map(([k, r]) => [k, pesos(r.v), pesosS(Math.round(r.u))]), [1, 2]));
+      n.push(el('h4', 'Productos que más utilidad dejan'), tabla(['Producto', 'Unidades', 'Utilidad'], pr.sort((a, b) => b.util - a.util).slice(0, 15).map(r => [r.nombre, r.cant, pesosS(Math.round(r.util))]), [1, 2]));
+      n.push(el('p', 'La utilidad usa el costo que tenía el producto al momento de la venta.', 'gris'));
+    }
+  }
+  cuerpo.replaceChildren(...n);
+}
+EST_TABS.forEach(t => { const b = $(t[0]); if (b) b.onclick = () => { estTab = t[0]; pintarEst(); $('dEst').show(); }; });
+['estPeriodo', 'estD1', 'estD2'].forEach(i => $(i).onchange = pintarEst);
+$('xEst').onclick = () => $('dEst').close();
+REF.dEst = () => pintarEst();
+
 /* ---------- Ingreso, usuarios y permisos ---------- */
 const KU = 'usuariosMinimercado', KSES = 'sesionMinimercado';
 let U = {usuarios: [], permisos: {CAJA: ['mVenta', 'mCaja']}};
@@ -3561,7 +3677,7 @@ const MENUS = () => [...document.querySelectorAll('.dd')].map(dd => ({grupo: dd.
   items: [...dd.querySelectorAll('.ddc button[id]')].filter(b => !b.disabled && b.id !== 'mUsuarios').map(b => ({id: b.id, texto: b.dataset.base || b.textContent.trim()}))}));
 const DIALOGO_PERMISO = {dVenta: ['mVenta'], dVentas: ['mVentas'], dClientes: ['mClientes', 'mProveedores'], dCaja: ['mCaja'], winConsulta: ['mConsulta'], dProductos: ['mProductos'],
   dClasif: ['mClasif'], dBodegas: ['mBodegas'], dConteo: ['mConteo'], dAjustes: ['mAjustes'], dMovs: ['mMovs'], dAlertas: ['mAlertas'], dPedidos: ['mPedidos'],
-  dPendientes: ['mPendientes'], dRecepcion: ['mRecepcion'], dSurtido: ['mSurtido'], dHistS: ['mHistS'], dNube: ['mNube'], dParam: ['mParam'], dRespaldo: ['mRespaldo']};
+  dPendientes: ['mPendientes'], dRecepcion: ['mRecepcion'], dSurtido: ['mSurtido'], dHistS: ['mHistS'], dNube: ['mNube'], dParam: ['mParam'], dRespaldo: ['mRespaldo'], dEst: ['mEstVentas', 'mEstProductos', 'mEstUtil', 'mEstCompras', 'mEstInv']};
 const _showU = HTMLDialogElement.prototype.show;
 HTMLDialogElement.prototype.show = function () {
   if (this.id !== 'dArt' && this.id !== 'dPersona') {
