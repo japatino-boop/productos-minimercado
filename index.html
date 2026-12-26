@@ -125,7 +125,7 @@ tr.sel td{border-color:#A9D3EA;color:#263746}
 @media(max-width:480px){.menubar{flex-wrap:wrap !important}.dd>button{padding:7px 4px !important;font-size:12px !important}}
 .pbtn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ppie{position:sticky;bottom:-12px;background:#F3F8FC;border-top:2px solid #3B9CCB;padding:8px 6px;margin-top:10px;z-index:6}
-.ppie .ptot{display:flex;gap:6px;min-width:0;max-width:none;margin-bottom:8px}.ppie .ptot>div{margin:0;flex:1 1 0;white-space:nowrap;gap:8px;align-items:center}
+.ptot .rcb,.ptot .cmb{display:flex;justify-content:space-between;background:#F3F8FC;border:1px solid #D2DFE9;padding:4px 10px;margin:0;flex:1 1 0;white-space:nowrap;gap:8px;align-items:center}.ptot .cmb{background:#E3F2F9}.rcb label{margin:0 !important;font-weight:400;display:inline !important}.rcb input{width:96px !important;padding:3px 6px;font-size:15px;text-align:right}.cmb b{font-size:16px}.ppie .ptot{flex-wrap:wrap;display:flex;gap:6px;min-width:0;max-width:none;margin-bottom:8px}.ppie .ptot>div{margin:0;flex:1 1 0;white-space:nowrap;gap:8px;align-items:center}
 #carro .tabla{max-height:260px;overflow:auto}
 @media(max-width:600px){.pbtn .sp{display:none}.ppie{padding-bottom:16px}.pbtn .btn{padding:7px 8px !important}.impchk{display:none !important}.ptab{padding:6px 9px;font-size:13px}.pcab{grid-template-columns:repeat(3,1fr);gap:6px}.pcab input,.pcab select{padding:6px;font-size:13px}.pcab label{font-size:11px}.pbtn{gap:5px}.pbtn .btn.cobrar{flex:1 1 100%;padding:10px;text-align:center}.pbtn .tx{display:none}.pbtn .btn{padding:7px 10px;font-size:16px}.pbtn .btn.cobrar{font-size:15px}.ppie .ptot>div{padding:3px 6px;font-size:13px;flex-direction:column;align-items:flex-start;gap:0}.ppie .ptot .tp{font-size:17px}#carro .tabla{max-height:30vh}}
 
@@ -165,6 +165,7 @@ dialog.consulta{width:min(1100px,calc(100vw - 20px))}
 dialog#dPick{width:min(640px,calc(100vw - 20px))}.pkbar{display:flex;gap:8px;align-items:flex-end}.pkb{flex:1}.pkc{width:90px}.pkbar label{margin-top:0 !important;font-size:12px;display:block}.pkbar input{width:100%;box-sizing:border-box;padding:8px;font-size:15px}.pklista{height:min(230px,34vh);overflow:auto;border:1px solid #D2DFE9;border-radius:6px;background:#fff}.pklista table{min-width:0}.pklista thead th{position:sticky;top:0;z-index:2}
 dialog>.titulo{position:sticky;top:0;z-index:30}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #246B91;outline-offset:1px}.ddc button:focus{background:#D6EAF5;outline:none}.mb:focus-visible{background:#C5E4F2}
 .kfila{background:#C5E4F2 !important;outline:2px solid #3B9CCB;outline-offset:-2px}tr[tabindex]:focus{outline:2px solid #3B9CCB;outline-offset:-2px}
+@media(max-width:600px){.rcb input{width:74px !important}.ppie .ptot>div{padding:4px 6px !important;font-size:12px}}
 [hidden]{display:none !important}.barra{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.bl{width:70px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barw{flex:1;background:#EAF1F7;border-radius:3px;height:16px}.bar{display:block;height:100%;background:#3B9CCB;border-radius:3px}.bv{width:92px;flex:none;text-align:right}.lgCaja .pri{background:linear-gradient(#4AA3D0,#398FBA);color:#fff;border:1px solid #398FBA;border-radius:4px;padding:8px 18px;font-weight:700}.lgCaja button:not(.pri){padding:7px 10px;border:1px solid #BFD1E0;background:#E1EAF1;border-radius:4px}#login{position:fixed;inset:0;z-index:2000000;background:#EAF1F7;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#login[hidden]{display:none}.lgCaja{background:#fff;border:1px solid #D2DFE9;border-radius:8px;padding:18px;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}.lgCaja h2{margin:0 0 6px;color:#246B91}.lgCaja label{display:block;margin-top:9px;font-weight:600}.lgCaja input,.lgCaja select{width:100%;box-sizing:border-box;padding:8px}.lgMsg{min-height:1.3em;color:#a11d1d;font-weight:600;margin:8px 0 0}
 </style>
 </head>
@@ -498,11 +499,7 @@ dialog>.titulo{position:sticky;top:0;z-index:30}button:focus-visible,input:focus
     </div>
     <div id="pPago" class="ppane" hidden>
       <div class="gran" style="min-height:0">Total a pagar: <span id="totalP">$0</span></div>
-      <div id="bEfectivo">
-        <label for="recibido">Valor recibido</label>
-        <input id="recibido" type="number" min="0" step="any" placeholder="Vacío = total exacto">
-        <div id="cambioV" class="aviso"></div>
-      </div>
+      <p class="gris" id="pagoEfNota">El valor recibido y el cambio se escriben en la pestaña Venta, junto al total.</p>
       <p id="pagoFiadoNota" class="aviso" hidden>Venta a crédito: el valor queda como saldo del cliente. Elija el cliente en la pestaña Cliente.</p>
     </div>
     <div id="pObs" class="ppane" hidden>
@@ -513,6 +510,10 @@ dialog>.titulo{position:sticky;top:0;z-index:30}button:focus-visible,input:focus
     <div class="ptot">
       <div><span>Subtotal:</span><b id="subtV">$0</b></div>
       <div><span>Descuento:</span><b id="descV">$0</b></div>
+      <div id="bEfectivo" style="display:contents">
+        <div class="rcb"><label for="recibido">Recibido:</label><input id="recibido" type="number" min="0" step="any" inputmode="decimal" placeholder="Total exacto"></div>
+        <div class="cmb"><span>Cambio:</span><b id="cambioV"></b></div>
+      </div>
     </div>
     <div class="pbtn">
       <button type="button" class="btn pel" id="resetV" title="Limpiar venta">🗑<span class="tx"> Limpiar</span></button>
@@ -1406,8 +1407,9 @@ function pintarEsperas() {
 }
 function cambio() {
   const tot = totalCarrito(), rec = Number($('recibido').value);
-  $('cambioV').textContent = $('recibido').value.trim() === '' ? '' :
-    (rec >= tot ? `Cambio: ${pesos(rec - tot)}` : `Faltan ${pesos(tot - rec)}`);
+  const vacio = $('recibido').value.trim() === '';
+  $('cambioV').textContent = vacio ? '' : (rec >= tot ? pesos(rec - tot) : `Faltan ${pesos(tot - rec)}`);
+  $('cambioV').style.color = !vacio && rec < tot ? '#a11d1d' : '#246B91';
 }
 function resumenCarrito() {
   const e = esperas[activa], sub = suma(carrito, brutoL), tot = totalDe(carrito, e.dg);
@@ -1553,13 +1555,15 @@ $('scanV').onclick = () => escanear('readerV', $('scanV'), txt => {
   if (agregar(txt)) pitar(true); else { pitar(false); $('resV').textContent = `Código no registrado: ${txt}`; }
 });
 $('recibido').oninput = () => { cambio(); guardarEsperas(); };
+document.addEventListener('keydown', e => { if (e.key === 'F9' && $('dVenta').open) { e.preventDefault(); pestanaV('pDatos'); $('recibido').focus(); $('recibido').select(); } });
+$('recibido').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('vender').click(); } });
 function resumenCli() {
   const fiado = $('pagoV').value === 'FIADO', id = $('clienteV').value;
   $('cliResV').textContent = fiado ? (id && V.clientes[id] ? V.clientes[id].nombre + (V.clientes[id].telefono ? ' · ' + V.clientes[id].telefono : '') : '— elija el cliente (F3) —') : 'CLIENTE GENERAL';
 }
 function aplicarPago() {
   const fiado = $('pagoV').value === 'FIADO';
-  $('bEfectivo').hidden = fiado; $('bFiado').hidden = !fiado; $('bClienteG').hidden = fiado; $('pagoFiadoNota').hidden = !fiado;
+  $('bEfectivo').hidden = fiado; $('pagoEfNota').hidden = fiado; $('bFiado').hidden = !fiado; $('bClienteG').hidden = fiado; $('pagoFiadoNota').hidden = !fiado;
   resumenCli();
 }
 $('pagoV').onchange = () => { aplicarPago(); guardarEsperas(); if ($('pagoV').value === 'FIADO') pestanaV('pCliente'); };
